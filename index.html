@@ -648,6 +648,21 @@ const resolveId=(id,pool,key)=>{
   const o=pool.find(o=>String(o.id)===String(id));
   return o?o[key]||'':'';
 };
+// Keep historical references for display; only offer enabled records in lists.
+function referenceEnabled(row){
+  return !!row&&row.active!==false&&row.visible!==false&&row.hidden!==true;
+}
+function referenceRows(key){
+  return key==='client'?allCl:key==='brand'?allBr:key==='store'?allSt:null;
+}
+function referenceOptionAllowed(key,value){
+  const rows=referenceRows(key);
+  if(!rows)return true;
+  const name=String(value??'').trim().toLowerCase();
+  const matches=rows.filter(row=>String(row[key]??'').trim().toLowerCase()===name);
+  return matches.some(referenceEnabled);
+}
+
 const shortBrands  = r=>{const v=resolveIds(r.brand_ids,allBr,'brand'); return v.length?v:((r.brand||'').split(',').map(s=>s.trim()).filter(Boolean));};
 const shortStores  = r=>{const v=resolveIds(r.store_ids,allSt,'store'); return v.length?v:((r.store||'').split(',').map(s=>s.trim()).filter(Boolean));};
 const shortClient  = r=>{const v=resolveId(r.client_fk,allCl,'client'); return v||r.client||'';};
@@ -836,9 +851,9 @@ async function loadData(){
     const activeDate=homeToday();
     const [co,cl,br,st,sec,recs,ops,rtypes,activeRows]=await Promise.all([
       operationsStartupGet('Companies',()=>sbGet('GI_company?select=id,name&active=eq.true&order=id.asc')),
-      operationsStartupGet('Clients',()=>sbGet('GI_clients?select=id,client&active=eq.true&order=client')),
-      operationsStartupGet('Brands',()=>sbGet('GI_brands?select=id,brand,client_giid&order=brand')),
-      operationsStartupGet('Stores',()=>sbGet('GI_stores?select=id,store,Sector_id&visible=eq.true&order=store')),
+      operationsStartupGet('Clients',()=>sbGetAll('GI_clients?select=id,client,active&order=client')),
+      operationsStartupGet('Brands',()=>sbGetAll('GI_brands?select=id,brand,client_giid,visible&order=brand')),
+      operationsStartupGet('Stores',()=>sbGetAll('GI_stores?select=id,store,Sector_id,visible&order=store')),
       operationsStartupGet('Sectors',()=>sbGet('Sector?select=id,Name,companyid&order=Name')),
       operationsStartupGet('Insights Tracking records',()=>sbGet('InsightsTracking?select=*&under_review_date=not.is.null&order=under_review_date.desc'),{required:true}),
       operationsStartupGet('Operations contacts',()=>sbGet('Contacts_Operations?select=id,firstname,lastname,email,company,jobtitle&order=lastname')),
@@ -931,10 +946,11 @@ function main_populateFilters(baseRows=main_viewRows(),forceAll=false){
   const nextOptions={};
   MAIN_FILTER_DEFS.forEach(def=>{
     const mode=main_filterMode[def.key]||'all';
-    const selected=main_filterState[def.key]||new Set();
+    const selected=new Set([...(main_filterState[def.key]||[])].filter(value=>referenceOptionAllowed(def.key,value)));
+    main_filterState[def.key]=selected;
     const counts=new Map();
     baseRows.filter(row=>main_rowMatchesFilters(row,def.key)).forEach(row=>{
-      main_filterValues(row,def).forEach(value=>counts.set(value,(counts.get(value)||0)+1));
+      main_filterValues(row,def).filter(value=>!referenceRows(def.key)||value===MAIN_EMPTY||referenceOptionAllowed(def.key,value)).forEach(value=>counts.set(value,(counts.get(value)||0)+1));
     });
     nextOptions[def.key]=[...new Set([...counts.keys(),...(mode==='custom'?[...selected]:[])])]
       .map(value=>({value,label:value===MAIN_EMPTY?'No value':value,count:counts.get(value)||0}))
@@ -1825,7 +1841,7 @@ function oc_populateFilters(){
   const reportType=(document.getElementById('oc-filter-report-type')?.value||'').trim().toLowerCase();
   const available=records.filter(record=>!reportType||ocHasReportType(record,reportType));
   ocSetOptions('oc-filter-sap',available.map(record=>record.sapcode),'SAP codes');
-  ocSetOptions('oc-filter-client',available.map(ocClient),'clients');
+  ocSetOptions('oc-filter-client',available.map(ocClient).filter(value=>referenceOptionAllowed('client',value)),'clients');
   ocSetOptions('oc-filter-agency',available.flatMap(ocAgencies),'agencies');
   ocSetOptions('oc-filter-sector',available.flatMap(ocSectors),'sectors');
 }
@@ -3365,10 +3381,11 @@ function rc_populateFilters(forceAll=false){
   const nextOptions={};
   RC_FILTER_DEFS.forEach(def=>{
     const mode=rc_filterMode[def.key]||'all';
-    const selected=rc_filterState[def.key]||new Set();
+    const selected=new Set([...(rc_filterState[def.key]||[])].filter(value=>referenceOptionAllowed(def.key,value)));
+    rc_filterState[def.key]=selected;
     const counts=new Map();
     rc_data.filter(row=>rcRowMatchesFilters(row,def.key))
-      .forEach(row=>rcFilterValues(row,def).forEach(value=>counts.set(value,(counts.get(value)||0)+1)));
+      .forEach(row=>rcFilterValues(row,def).filter(value=>!referenceRows(def.key)||value===RC_EMPTY||referenceOptionAllowed(def.key,value)).forEach(value=>counts.set(value,(counts.get(value)||0)+1)));
     const keepSelected=value=>mode==='custom'&&selected.has(value);
     nextOptions[def.key]=def.staticOptions
       ? def.staticOptions.filter(option=>counts.has(option.value)||keepSelected(option.value))
@@ -3688,3 +3705,4 @@ loadData();
 <script src="admin.js?v=20261015-3"></script>
 </body>
 </html>
+
