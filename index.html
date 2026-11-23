@@ -2456,7 +2456,7 @@ async function rc_load(){
       sbGetAll(`GI_ScheduleV2?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,agency,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,timeslot_status,synced_at&day=gte.${from}&day=lte.${to}${selectedScheduleFilter}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&or=(timeslot_status.is.null,timeslot_status.neq.Annulé)&order=day.desc,promoter_fullname.asc`,1000,{signal}),
       sbGetAll(`InsightsTracking?select=*&startdate=not.is.null&startdate=lte.${to}&enddate=gte.${from}`,1000,{signal}),
       sbGet('report_types?select=id,type,visible&visible=eq.true&order=type',{signal}),
-      sbGet('GI_stores?select=id,store,Sector_id',{signal}),
+      sbGetAll('GI_stores?select=id,store,Sector_id&order=id',1000,{signal}),
     ]);
     if(requestId!==rc_loadRequest)return;
     rc_trackingRecords=trackingRows;
@@ -2483,9 +2483,8 @@ async function rc_load(){
     });
 
     const sectorNameById = new Map(allSectors.map(s=>[String(s.id),s.Name]));
-    const sectorByStore = new Map(storesWithSector
-      .filter(store=>store.store&&store.Sector_id!=null)
-      .map(store=>[rcNorm(store.store),sectorNameById.get(String(store.Sector_id))||'']));
+    const storeById=new Map(storesWithSector.map(store=>[String(store.id),store]));
+    const storeByCode=new Map(storesWithSector.filter(store=>store.store).map(store=>[rcNorm(store.store),store]));
 
     if(!reportingSchedRows.length){
       rc_data=[];
@@ -2611,12 +2610,13 @@ async function rc_load(){
       else if(hasS)                     status = 'partial';
       else                              status = 'missing';
 
+      const scheduledStore=storeById.get(String(r.pos_id))||storeByCode.get(rcNorm(r.store_code))||storeByCode.get(rcNorm(r.pos));
       return {
         day: r.day,
         promoter: r.promoter_fullname,
         promoterId: r.promoter_id,
         schedStore: r.pos || r.store_code,
-        schedStoreCode: r.store_code,
+        schedStoreCode: r.store_code||scheduledStore?.store||r.pos,
         schedBrand: r.brand,
         schedClient: r.client||(tracking?shortClient(tracking):'')||tracking?.client||'',
         campaignName: r.campaign_name,
@@ -2624,10 +2624,8 @@ async function rc_load(){
         trackingSapCode: tracking?.sapcode||'',
         trackingTitle:tracking?.Title||tracking?.brand||'',
         trackingAgencies:tracking?resolveIds(tracking.company_ids,allCo,'name'):[],
-        trackingSectors:tracking?shortSectors(tracking):[],
         trackingClients:[tracking?(shortClient(tracking)||tracking.client||''):''].filter(Boolean),
         trackingBrands:tracking?[...new Set([...shortBrands(tracking),...String(tracking.brand||'').split(',').map(value=>value.trim()).filter(Boolean)])]:[],
-        trackingStores:tracking?[...new Set([...shortStores(tracking),...String(tracking.store||'').split(',').map(value=>value.trim()).filter(Boolean)])]:[],
         reportTypes: rcTrackingIds(tracking?.report_type_ids).map(id=>reportTypeById.get(id)||`Type ${id}`),
         missionId: r.mission_id,
         agency: r.agency,
@@ -2635,7 +2633,7 @@ async function rc_load(){
         reportedStores, reportedBrands,
         pieces: (hasQ ? pieces : null),
         turnover: (hasQ ? turnover : null),
-        sector: sectorByStore.get(rcNorm(r.store_code))||sectorByStore.get(rcNorm(r.pos))||'',
+        sector:sectorNameById.get(String(scheduledStore?.Sector_id))||'',
         timeslotStatus: r.timeslot_status || null,
         isBISpecial,requiresClubAvolta,clubAvoltaAvailable,clubAvoltaSubmitted,
         status,
@@ -3341,8 +3339,8 @@ function rc_storeUpdateLabel(){
 
 const RC_FILTER_DEFS = [
   {key:'agency',label:'Agency',values:r=>r.trackingAgencies},
-  {key:'sector',label:'Sector',values:r=>r.trackingSectors},
-  {key:'store',label:'Store',values:r=>r.trackingStores},
+  {key:'sector',label:'Sector',values:r=>[r.sector]},
+  {key:'store',label:'Store',values:r=>[r.schedStoreCode]},
   {key:'client',label:'Client',values:r=>r.trackingClients},
   {key:'brand',label:'Brand',values:r=>r.trackingBrands},
   {key:'promoter',label:'Promoter',values:r=>[r.promoter]},
