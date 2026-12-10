@@ -176,7 +176,7 @@ body{font-family:'Inter',sans-serif;font-size:13px;color:var(--g900);background:
 .toast.success{background:var(--green);}
 .toast.error{background:var(--red);}
 
-/* Searchable dropdowns for Reporting Check */
+/* Searchable dropdowns for Reporting Tracking */
 .rc-toolbar{background:#fff;border-bottom:1px solid var(--g200);padding:8px 10px;display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:nowrap;position:relative;z-index:20;}
 .rc-toolbar-title{display:none;}
 .rc-toolbar-label{font-size:11px;color:var(--g600);font-weight:600;white-space:nowrap;}
@@ -355,13 +355,13 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
   .rv-v-section+.rv-v-section{border-left:0;border-top:1px solid var(--g100);}
   .rv-v-client{border-top:0!important;}
 
-  /* Reporting Check filter bar */
+  /* Reporting Tracking filter bar */
   #rc-page > div:first-child{padding:10px 12px;}
   #rc_stats{padding:8px 12px;}
   #rc-page > div:nth-child(3){padding:8px 10px;}
   #rc_subline{margin-left:0;flex-basis:100%;}
 
-  /* Reporting Check table → horizontal scroll */
+  /* Reporting Tracking table → horizontal scroll */
   #rc_area table{min-width:900px;}
   .home-page{padding:10px;}
   .home-kpis{grid-template-columns:repeat(2,minmax(120px,1fr));}
@@ -429,16 +429,31 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 #rc-page .result-wrap{flex:1 0 auto!important;overflow:visible!important;padding:0 8px 12px!important}
 #rc_area>table{display:none}#rc_area{overflow:visible!important}.phone-row{padding:10px;border-bottom:1px solid var(--g200)}.phone-row summary{display:flex;align-items:center;gap:6px;cursor:pointer}.phone-row summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.phone-row small{display:block;color:var(--g600);margin-top:3px}.phone-row>div{padding-top:8px;font-size:12px;line-height:1.6}
 }
+#app-menu[open]{display:flex;flex-direction:column}
+.drawer-brand{margin-top:auto;padding:22px 0 4px;display:grid;justify-items:center;gap:7px;text-align:center}.drawer-brand small{color:var(--g600)}
+.home-page>.home-grid,.home-page>.home-bottom,.home-page>.home-compliance-note,.home-page>.home-kpis{flex-shrink:0}
+@media(max-width:700px){
+.home-page>div:not(.home-travel-loader){flex-shrink:0}
+#closing-page .oc-body{display:block;padding:8px;min-height:0;overflow:auto}
+#closing-page #oc-detail,#closing-page .oc-history{display:none}
+#closing-page .oc-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+#closing-page .oc-filter{min-width:0;width:100%;max-width:none}
+.workflow-list{min-width:0;width:100%;background:white;border-radius:8px}
+.workflow-list h2{font-size:16px;margin:0;padding:12px}
+.workflow-row{border-top:1px solid var(--g200);padding:10px 12px;overflow-wrap:anywhere}
+.workflow-row summary{cursor:pointer}.workflow-row summary small,.workflow-row summary>span{display:block;margin-top:4px;color:var(--g600)}
+.workflow-row>div{padding:8px 0;font-size:12px}.workflow-row p{margin:6px 0}.workflow-row .oc-detail-body{overflow:visible}
+}
 </style>
 </head>
 <body>
 
-<dialog id="app-menu" aria-label="Navigation"><form method="dialog"><strong>Reporting Tracking &amp; Validation</strong><button aria-label="Close menu">×</button></form><nav></nav></dialog>
+<dialog id="app-menu" aria-label="Navigation"><form method="dialog"><strong>Reporting Tracking &amp; Validation</strong><button aria-label="Close menu">×</button></form><nav></nav><footer class="drawer-brand"><div class="home-travel-logo" aria-hidden="true"><span class="home-travel-logo-main"></span><span class="home-travel-logo-piece"></span></div><strong>Globe Travel Retail</strong><small>For professional use only. Do not share this link.</small></footer></dialog>
 <div class="header">
   <button class="phone menu-trigger" aria-label="Open navigation" onclick="document.getElementById('app-menu').showModal()">☰</button><strong class="phone" id="mobile-title">Home</strong>
   <h1>Reporting Tracking &amp; Validation</h1>
   <button class="tab-btn active" id="hdr-tab-home" onclick="setView('home')">Home</button>
-  <button class="tab-btn"        id="hdr-tab-rc"      onclick="setView('rc')">Reporting Check</button>
+  <button class="tab-btn"        id="hdr-tab-rc"      onclick="setView('rc')">Reporting Tracking</button>
   <button class="tab-btn"        id="hdr-tab-pending" onclick="setView('pending')">Reports Validation</button>
   <button class="tab-btn"        id="hdr-tab-closing" onclick="setView('closing')">Closing Soon</button>
   <button class="tab-btn" id="hdr-tab-admin" onclick="setView('admin')">Admin</button>
@@ -449,10 +464,10 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
         <div class="release-heading">New version V2026.10.15.3</div>
         <div class="release-date">What&rsquo;s new:</div>
         <ul class="release-list">
-          <li>Club Avolta submissions now use a sanitized status index, so Reporting Check works consistently for all users without an extra login.</li>
+          <li>Club Avolta submissions now use a sanitized status index, so Reporting Tracking works consistently for all users without an extra login.</li>
           <li>Contact editing now supports preferred brands and retailer assignments.</li>
           <li>Retailers are ordered by ID in Admin.</li>
-          <li>Reporting Check refreshes automatically when users return to an open browser tab.</li>
+          <li>Reporting Tracking refreshes automatically when users return to an open browser tab.</li>
           <li>Updated files are cache-busted so every user receives the current version.</li>
         </ul>
       </div>
@@ -508,7 +523,7 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 
   <section id="admin-page" style="display:none" aria-label="Admin contacts"></section>
 
-  <!-- Reporting Check page -->
+  <!-- Reporting Tracking page -->
   <div id="rc-page" style="display:none;flex-direction:column;overflow:hidden;flex:1;">
     <div class="rc-toolbar">
       <button class="phone phone-more" id="phone-filter" type="button" aria-expanded="false" onclick="togglePhoneFilters()">More filters ▾</button>
@@ -1479,6 +1494,23 @@ function mainWorkflowDetail(record){
   }
   return `<div class="oc-detail-head"><div class="oc-eyebrow">${view==='pending'?'Report validation':'Validated report'}</div><div class="oc-detail-title">${esc(record.Title||shortBrands(record).join(', ')||'Untitled report')}</div><div class="oc-detail-sub">Mission ${ocMissionLinks(record)} · SAP ${ocSapLink(record.sapcode)} · ${esc(reportTypes)}</div><div class="oc-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="oc-detail-body"><div class="oc-section"><div class="oc-section-title">Reporting compliance</div><div style="font-size:11.5px;color:${Number(record.reporting_compliance_pct)>=75?'var(--green)':'var(--amber)'};font-weight:700;">${esc(compliance)}</div></div>${isBISpecial?`<div class="oc-section"><div class="oc-section-title">Special reports · ClubAvolta</div>${mainWorkflowSpecial(record)}</div>`:''}<div class="oc-section"><div class="oc-section-title">Power BI</div>${pbi?`<a class="oc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer">${esc(pbiName)}</a>`:`<div class="oc-meta">${esc(pbiName)} · No Power BI link set.</div>`}</div><div class="oc-section"><div class="oc-section-title">Review notes</div>${view==='pending'?`<textarea class="notes-ta" rows="4" placeholder="Add notes…" onblur="saveNote(${record.id},this.value)" style="width:100%;">${esc(record.comments_status||'')}</textarea>`:`<div style="font-size:11px;color:var(--g600);">${esc(record.comments_status||'No review notes.')}</div>`}</div><div class="oc-section"><div class="oc-section-title">${view==='pending'?'Validation':'Final status'}</div>${action}</div></div><div class="oc-detail-foot" style="color:${isValidated?'var(--green)':'var(--amber)'}">${isSent?'Final report sent':isValidated?'Validated and ready':'Waiting for validation'}</div>`;
 }
+function phoneWorkflowList(records,closing){
+  const heading=closing?'Closing soon':'Reports to review';
+  const ordered=closing?[...records].sort((a,b)=>String(a.enddate||'9999').localeCompare(String(b.enddate||'9999'))):records;
+  const flag=(value,yes,no)=>value==null?'Unavailable':value?yes:no;
+  const cards=ordered.map(record=>{
+    const url=ocSafeUrl(record.powerbi_url);
+    const status=closing?ocCountdownLabel(record.enddate):'Awaiting review';
+    const brand=shortBrands(record).join(', ')||record.brand||'—';
+    const store=shortStores(record).join(', ')||record.store||'—';
+    const client=shortClient(record)||record.client||record.Title||'—';
+    const checks=`<p>KPIs: ${flag(record.kpis_ok,'Checked','Missing')} · Global feedback: ${flag(record.global_feedback_received,'Received','Missing')}</p>`;
+    const closingDetails=`<p>Reported shifts: ${esc(String(record.reporting_compliance_reported??'—'))} / ${esc(String(record.reporting_compliance_total??'—'))} · Absent: ${esc(String(record.reporting_compliance_absent??'—'))}</p>${url?`<a class="oc-pbi" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open Power BI</a>`:'Power BI link unavailable'} <button class="oc-mission" onclick="oc_openReporting(${Number(record.id)})">Open Reporting Tracking</button>`;
+    return `<details class="workflow-row"><summary><strong>${esc(client)} · ${esc(brand)}</strong><small>${esc(store)}</small><small>${fd(record.startdate)||'—'} – ${fd(record.enddate)||'—'}</small><span>${esc(status)} · Compliance ${mainWorkflowCompliance(record)}</span></summary><div>${checks}${closing?closingDetails:mainWorkflowDetail(record)}</div></details>`;
+  });
+  return `<section class="workflow-list"><h2>${heading} (${records.length})</h2>${cards.join('')}</section>`;
+}
+
 function renderCards(rows){
   const body=document.getElementById('body');
   if(!rows.length){
@@ -1486,6 +1518,7 @@ function renderCards(rows){
     body.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>${msg}</div>`;
     return;
   }
+  if(phoneLayout.matches&&view==='pending'){body.innerHTML=phoneWorkflowList(rows,false);return;}
   if(!rows.some(record=>String(record.id)===String(mainWorkflowSelected[view])))mainWorkflowSelected[view]=rows[0].id;
   const selected=rows.find(record=>String(record.id)===String(mainWorkflowSelected[view]))||rows[0];
   if(view==='all'){
@@ -1911,15 +1944,16 @@ function oc_render(){
   oc_renderHistory();
   if(!list)return;
   if(!rows.length){list.innerHTML='<div class="oc-empty">No pending final reports match these filters.</div>';document.getElementById('oc-detail').innerHTML='<div class="oc-empty">No animation selected.</div>';return;}
+  if(phoneLayout.matches){list.innerHTML=phoneWorkflowList(rows,true);return;}
   if(!rows.some(record=>String(record.id)===String(oc_selectedId)))oc_selectedId=rows[0].id;
-  list.innerHTML=`<table class="oc-table"><colgroup><col style="width:70px"><col style="width:235px"><col style="width:120px"><col style="width:105px"><col style="width:105px"><col style="width:135px"><col style="width:150px"><col style="width:95px"><col style="width:135px"></colgroup><thead><tr><th>Alert</th><th>Animation / mission</th><th>Brand</th><th>Reporting Check</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>KPIs</th><th>Global Feedback</th></tr></thead><tbody>${rows.map(record=>{const selected=String(record.id)===String(oc_selectedId),pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:'—',absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;return `<tr class="oc-row${selected?' selected':''}" onclick="oc_select(${record.id})"><td><span class="oc-alert">${ocCountdownLabel(record.enddate)}</span></td><td><div class="oc-name">${esc(record.Title||'Untitled animation')}</div><div class="oc-meta">${esc(ocClient(record))}</div><span class="oc-meta">Mission ${ocMissionLinks(record)}</span></td><td><div class="oc-meta" style="overflow-wrap:anywhere">${esc(shortBrands(record).join(", ")||record.brand||"—")}</div></td><td><button class="oc-mission" onclick="event.stopPropagation();oc_openReporting(${record.id})">Open check →</button></td><td><span class="oc-sap">${ocSapLink(record.sapcode)}</span></td><td><div>${fd(record.startdate)||'—'}</div><div class="oc-meta">to ${fd(record.enddate)||'—'}</div></td><td><span class="oc-state ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="oc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div></td><td><span class="oc-state ${record.kpis_ok?'ok':'missing'}">${record.kpis_ok?'✓ OK':'✕ Missing'}</span></td><td><span class="oc-state ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td></tr>`;}).join('')}</tbody></table>`;
+  list.innerHTML=`<table class="oc-table"><colgroup><col style="width:70px"><col style="width:235px"><col style="width:120px"><col style="width:105px"><col style="width:105px"><col style="width:135px"><col style="width:150px"><col style="width:95px"><col style="width:135px"></colgroup><thead><tr><th>Alert</th><th>Animation / mission</th><th>Brand</th><th>Reporting Tracking</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>KPIs</th><th>Global Feedback</th></tr></thead><tbody>${rows.map(record=>{const selected=String(record.id)===String(oc_selectedId),pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:'—',absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;return `<tr class="oc-row${selected?' selected':''}" onclick="oc_select(${record.id})"><td><span class="oc-alert">${ocCountdownLabel(record.enddate)}</span></td><td><div class="oc-name">${esc(record.Title||'Untitled animation')}</div><div class="oc-meta">${esc(ocClient(record))}</div><span class="oc-meta">Mission ${ocMissionLinks(record)}</span></td><td><div class="oc-meta" style="overflow-wrap:anywhere">${esc(shortBrands(record).join(", ")||record.brand||"—")}</div></td><td><button class="oc-mission" onclick="event.stopPropagation();oc_openReporting(${record.id})">Open check →</button></td><td><span class="oc-sap">${ocSapLink(record.sapcode)}</span></td><td><div>${fd(record.startdate)||'—'}</div><div class="oc-meta">to ${fd(record.enddate)||'—'}</div></td><td><span class="oc-state ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="oc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div></td><td><span class="oc-state ${record.kpis_ok?'ok':'missing'}">${record.kpis_ok?'✓ OK':'✕ Missing'}</span></td><td><span class="oc-state ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td></tr>`;}).join('')}</tbody></table>`;
   oc_renderDetail(rows.find(record=>String(record.id)===String(oc_selectedId))||rows[0]);
 }
 function oc_renderDetail(record){const detail=document.getElementById('oc-detail');if(!detail||!record)return;const pbi=ocSafeUrl(record.powerbi_url),pbiName=record.powerbi_title||'Open Power BI report',manager=ocManager(record),emails=ocClientEmails(record),absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0,complianceHelp=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total} reportable shifts · Absent: ${absent}${backup?` · Absent with backup: ${backup}`:''}`:'Compliance unavailable';detail.innerHTML=`<div class="oc-detail-head"><div class="oc-eyebrow">Final client check · ${ocCountdownLabel(record.enddate)}</div><div class="oc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="oc-detail-sub">Mission ${ocMissionLinks(record)} · SAP ${ocSapLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="oc-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="oc-detail-body"><div class="oc-section"><div class="oc-section-title">Insights Manager</div><div class="oc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="oc-check-help">${esc(manager.email)}</div>`:''}<div class="oc-check-help" style="margin-top:8px;overflow-wrap:anywhere"><strong>Client email${emails.length>1?'s':''}:</strong> ${emails.length?emails.map(esc).join(', '):'Not provided'}</div></div><div class="oc-section"><div class="oc-section-title">Final status</div>${oc_readOnlyCheck(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp)}${oc_readOnlyCheck(!!record.kpis_ok,'KPIs checked by Insights','Results and data quality confirmed')}${oc_readOnlyCheck(!!record.global_feedback_received,'Global feedback','Final feedback received')}</div><div class="oc-section"><div class="oc-section-title">Power BI</div>${pbi?`<a class="oc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer">${esc(pbiName)}</a>`:'<div class="oc-meta">No Power BI link set.</div>'}</div></div><div class="oc-detail-foot" style="color:var(--g500)">Read-only · report delivery is managed in Insights Manager</div>`;}
 function oc_renderHistory(){const root=document.getElementById('oc-history');if(!root)return;const rows=oc_filteredRows(oc_sentRows).sort((a,b)=>String(b.final_delivered_report||'').localeCompare(String(a.final_delivered_report||''))),headings='<div class="oc-history-row oc-history-columns"><span>Report / Mission</span><span>SAP code</span><span>Client</span><span>Brand</span><span>Store</span><span>Sent date</span></div>';root.innerHTML=`<div class="oc-history-head"><span class="oc-history-title">Last sent reports · ${rows.length}</span><span class="oc-history-note">Showing reports sent during the last 30 days.</span></div><div class="oc-history-list">${rows.length?headings+rows.map(record=>`<div class="oc-history-row"><div><strong>${esc(record.Title||'Untitled animation')}</strong><div class="oc-meta">Mission ${ocMissionLinks(record)}</div></div><div><span class="oc-sap">${ocSapLink(record.sapcode)}</span></div><div>${esc(ocClient(record)||'—')}</div><div>${esc(shortBrands(record).join(', ')||record.brand||'—')}</div><div>${esc(shortStores(record).join(', ')||record.store||'—')}</div><div class="oc-history-date">${fd(record.final_delivered_report)||'—'}</div></div>`).join(''):'<div class="oc-empty" style="padding:18px">No final reports were sent during the last 30 days.</div>'}</div>`;}
 async function oc_openReporting(id){const record=oc_rows.find(item=>String(item.id)===String(id));if(!record)return;rc_selectedTrackingId=String(record.id);rc_selectedTrackingIds=new Set([String(record.id)]);rc_initialized=true;setView('rc');await rc_loadTrackingPickers();document.getElementById('rc_from').value=record.startdate||ocToday();document.getElementById('rc_to').value=record.enddate||ocToday();rc_filterOptions={};rc_filterState={};rc_filterMode={};rc_forceAllFilters=true;rc_kpiFilter='';await rc_load();rc_populateFilters();rc_render();rc_renderSapOptions();}
 
-// ── Reporting Check ─────────────────────────────────────────────────────────
+// ── Reporting Tracking ─────────────────────────────────────────────────────────
 let rc_data = [];
 let rc_initialized = false;
 let rc_defaultReportTypePending = true;
@@ -2007,7 +2041,7 @@ function rc_exportExcel(){
     {wch:18}   // Status
   ];
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Reporting Check');
+  XLSX.utils.book_append_sheet(wb, ws, 'Reporting Tracking');
 
   const from = document.getElementById('rc_from').value;
   const to   = document.getElementById('rc_to').value;
@@ -2058,7 +2092,7 @@ async function rc_exportPng(){
       exportRoot=document.createElement('section');
       exportRoot.className='rc-image-export';
       exportRoot.style.cssText='position:fixed;left:-100000px;top:0;width:1600px;padding:28px;background:#fff;color:#202124;font-family:Inter,Arial,sans-serif;z-index:-1;';
-      exportRoot.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:14px;"><div><div style="font-size:24px;font-weight:800;color:#202124;">Reporting Check</div><div style="margin-top:5px;font-size:13px;color:#5f6368;">${esc(from)} → ${esc(to)} · ${rows.length} filtered row${rows.length===1?'':'s'}</div></div><div style="font-size:12px;color:#80868b;text-align:right;">Exported ${esc(new Date().toLocaleString())}${parts>1?`<br>Part ${part+1} of ${parts}`:''}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${(filters.length?filters:['All filters']).map(label=>`<span style="padding:5px 9px;border-radius:14px;background:#e8f0fe;color:#0a4bbf;font-size:11px;font-weight:600;">${esc(label)}</span>`).join('')}</div>`;
+      exportRoot.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:14px;"><div><div style="font-size:24px;font-weight:800;color:#202124;">Reporting Tracking</div><div style="margin-top:5px;font-size:13px;color:#5f6368;">${esc(from)} → ${esc(to)} · ${rows.length} filtered row${rows.length===1?'':'s'}</div></div><div style="font-size:12px;color:#80868b;text-align:right;">Exported ${esc(new Date().toLocaleString())}${parts>1?`<br>Part ${part+1} of ${parts}`:''}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${(filters.length?filters:['All filters']).map(label=>`<span style="padding:5px 9px;border-radius:14px;background:#e8f0fe;color:#0a4bbf;font-size:11px;font-weight:600;">${esc(label)}</span>`).join('')}</div>`;
 
       const nestedKpis=document.getElementById('rc_kpis');
       const kpiSource=nestedKpis?.children.length?nestedKpis:document.getElementById('rc_stats');
@@ -2506,7 +2540,7 @@ async function rc_load(){
     rc_trackingRecords=trackingRows;
     rc_trackingReportTypes=orderedVisibleReportTypes(reportTypeRows);
 
-    // Reporting Check only: hide excluded campaign types for every client
+    // Reporting Tracking only: hide excluded campaign types for every client
     const EXCLUDED_CAMPAIGN_TERMS = [
       'training',
       'coaching',
@@ -2538,7 +2572,7 @@ async function rc_load(){
         detail:selectedTrackings.length
           ?`No eligible promoter shifts are assigned to ${selectedLabel} for ${from} → ${to}.`
           :`No eligible promoter shifts were found for ${from} → ${to}.`,
-        hint:'Assign promoters in the schedule, then refresh Reporting Check.',
+        hint:'Assign promoters in the schedule, then refresh Reporting Tracking.',
         tone:'red'
       };
       rc_populateFilters(true);
@@ -3768,7 +3802,11 @@ function updatePhoneSummary(){
   const names={missing:'Missing reports',partial:'Partial reports',reported:'Reported shifts',compliance:'Compliant shifts',absent:'Absent shifts',absent_backup:'Absent with backup'};
   document.getElementById('phone-results-title').textContent=names[rc_kpiFilter]||'Reports';
 }
-phoneLayout.addEventListener('change',syncPhoneLayout);
+phoneLayout.addEventListener('change',()=>{
+  syncPhoneLayout();
+  if(view==='pending')applyFilter();
+  if(view==='closing')oc_render();
+});
 syncPhoneLayout();
 if(phoneLayout.matches)setView('rc');
 loadData();
