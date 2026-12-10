@@ -392,17 +392,44 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 @media(max-width:1100px){.home-pending-row{grid-template-columns:minmax(0,1fr) 155px}.home-pending-tags,.home-campaign-range{display:none}#rc_kpis{grid-template-columns:repeat(3,minmax(100px,1fr))}}
 @media(max-width:1050px){.oc-body{grid-template-columns:1fr;overflow:auto}.oc-list{min-height:420px}.oc-detail{min-height:420px}}
 .oc-ref-link{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.oc-ref-link:hover{color:var(--blue-dark)}
+.phone{display:none}
+#app-menu{inset:0 auto 0 0;margin:0;height:100dvh;max-height:100dvh;width:min(82vw,330px);border:0;padding:18px;color:var(--g900)}
+#app-menu::backdrop{background:#15223880}
+#app-menu form,.phone-results,.phone-controls{align-items:center;justify-content:space-between;gap:8px}
+#app-menu form{display:flex;margin-bottom:20px}
+#app-menu button,.phone button,button.more-kpis{font:inherit;cursor:pointer}
+#app-menu button{background:white;border:0;color:inherit;padding:10px}
+#app-menu nav{display:grid;gap:4px}#app-menu nav button{text-align:left;height:44px;border-radius:6px}
+#app-menu nav button.active{color:var(--blue);background:var(--blue-light)}
+@media(max-width:700px){
+.phone{display:block}.header{display:flex;flex-wrap:nowrap;gap:12px;padding:8px 12px}.header h1,.header-right{display:none}.menu-trigger{color:white;background:transparent;border:0;font-size:22px}
+#rc-page{overflow-y:auto!important;display:flex;min-height:0}.rc-toolbar{flex:none;display:flex;flex-wrap:wrap}
+.phone-controls,.phone-results{display:flex;width:100%}.phone button,.phone-results summary{padding:7px 10px;border-radius:6px;border:1px solid var(--g300);background:white}
+#phone-date{flex:1;text-align:left}#rc_record_report_type{width:100%;max-width:none}
+.rc-toolbar:not(.filters-open)>:not(.phone-controls):not(#rc_record_report_type),.rc-toolbar>button[onclick^="rc_export"],.rc-toolbar>#rc_subline{display:none!important}
+#rc_stats{padding:8px!important}#rc_kpis{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px!important}
+#rc_kpis .rc-kpi{order:4;grid-column:span 3;min-width:0;padding:7px 2px;align-items:center;text-align:center}
+#rc_kpis [data-kpi=compliance],#rc_kpis [data-kpi=turnover],#rc_kpis [data-kpi=pieces]{grid-column:span 4;background:#eef4ff!important;order:1}
+#rc_kpis [data-kpi=turnover]{order:2}#rc_kpis [data-kpi=pieces]{order:3}
+#rc_stats:not(.expanded) [data-kpi^=absent]{display:none}
+#rc_kpis .rc-kpi span:last-child{text-transform:none!important;letter-spacing:0!important}
+.more-kpis{width:100%;background:transparent;border:0;padding:5px}.more-kpis::after{content:' ▾'}
+.phone-results{padding:8px 12px;background:white}.phone-results details{position:relative}.phone-results details>div{position:absolute;right:0;background:white;z-index:3;padding:4px;display:flex}
+#rc-page .result-wrap{flex:1 0 auto!important;overflow:visible!important;padding:0 8px 12px!important}
+#rc_area>table{display:none}#rc_area{overflow:visible!important}.phone-row{padding:10px;border-bottom:1px solid var(--g200)}.phone-row summary{display:flex;align-items:center;gap:6px;cursor:pointer}.phone-row summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.phone-row small{display:block;color:var(--g600);margin-top:3px}.phone-row>div{padding-top:8px;font-size:12px;line-height:1.6}
+}
 </style>
 </head>
 <body>
 
+<dialog id="app-menu" aria-label="Navigation"><form method="dialog"><strong>Reporting Tracking &amp; Validation</strong><button aria-label="Close menu">×</button></form><nav></nav></dialog>
 <div class="header">
+  <button class="phone menu-trigger" aria-label="Open navigation" onclick="document.getElementById('app-menu').showModal()">☰</button><strong class="phone" id="mobile-title">Home</strong>
   <h1>Reporting Tracking &amp; Validation</h1>
   <button class="tab-btn active" id="hdr-tab-home" onclick="setView('home')">Home</button>
   <button class="tab-btn"        id="hdr-tab-rc"      onclick="setView('rc')">Reporting Check</button>
   <button class="tab-btn"        id="hdr-tab-pending" onclick="setView('pending')">Reports Validation</button>
   <button class="tab-btn"        id="hdr-tab-closing" onclick="setView('closing')">Closing Soon</button>
-  <button class="tab-btn"        id="hdr-tab-all"     onclick="setView('all')">Reports Validated and Sent</button>
   <button class="tab-btn" id="hdr-tab-admin" onclick="setView('admin')">Admin</button>
   <div class="header-right">
     <details class="app-release">
@@ -473,6 +500,7 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
   <!-- Reporting Check page -->
   <div id="rc-page" style="display:none;flex-direction:column;overflow:hidden;flex:1;">
     <div class="rc-toolbar">
+      <div class="phone phone-controls"><button id="phone-date" onclick="togglePhoneFilters(true)">Date range</button><button id="phone-filter" aria-expanded="false" onclick="togglePhoneFilters()">Filters</button></div>
       <span class="rc-toolbar-label">From</span>
       <input class="rc-toolbar-control" type="date" id="rc_from" min="2026-01-01" onchange="rc_dateChanged()">
       <span class="rc-toolbar-label">To</span>
@@ -506,9 +534,11 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
     <div id="rc_campaign_bar" style="display:none;"></div>
     <div id="rc_stats" style="display:flex;gap:10px;padding:10px 24px;flex-shrink:0;flex-wrap:wrap;align-items:center;background:#fff;border-bottom:1px solid var(--g200);">
       <div id="rc_kpis" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+      <button class="phone more-kpis" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentElement.classList.toggle('expanded'))">More KPIs</button>
     </div>
 
-    <div style="flex:1;overflow:hidden;padding:16px 24px;display:flex;min-width:0;">
+    <div class="phone phone-results"><div><strong id="phone-results-title">Reports</strong><div id="phone-sync"></div></div><details><summary>Export</summary><div><button onclick="rc_exportExcel();this.closest('details').open=false">Excel</button><button onclick="rc_exportPng();this.closest('details').open=false">PNG</button></div></details></div>
+    <div class="result-wrap" style="flex:1;overflow:hidden;padding:16px 24px;display:flex;min-width:0;">
       <div id="rc_area" style="background:#fff;border:1px solid var(--g200);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow-y:auto;overflow-x:hidden;width:100%;min-width:0;">
         <div style="padding:48px;text-align:center;color:var(--g400);">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="var(--g300)" style="display:block;margin:0 auto 10px;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
@@ -1266,9 +1296,12 @@ function home_render(){
 }
 
 function setView(v){
+  if(v==='all')v='pending';
+  document.getElementById('app-menu').close();
+  document.getElementById('mobile-title').textContent=document.getElementById('hdr-tab-'+v).textContent;
   const pageChanged=v!==view;
   view=v;
-  ['home','pending','closing','all','rc','admin'].forEach(key=>document.getElementById('hdr-tab-'+key).classList.toggle('active',v===key));
+  ['home','pending','closing','rc','admin'].forEach(key=>document.getElementById('hdr-tab-'+key).classList.toggle('active',v===key));
   const isAdmin=v==='admin';
   document.getElementById('admin-page').style.display=isAdmin?'block':'none';
   const isHome=v==='home';
@@ -3522,6 +3555,7 @@ function rcSpecialCell(row){
 }
 
 function rc_render(){
+  updatePhoneSummary();
   const contextRows=rc_getFilteredRows(false);
   let rows=rcApplyKpiFilter([...contextRows]);
   const dueRows=contextRows.filter(row=>complianceIsDue(row.day));
@@ -3563,9 +3597,9 @@ function rc_render(){
   ].map(s=>{
     const content=`<span style="font-size:20px;font-weight:800;color:${s.col};font-family:monospace;">${s.val}</span>
       <span style="font-size:10.5px;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;font-weight:600;">${s.label}</span>`;
-    if(s.static)return `<div class="rc-kpi rc-kpi-static" style="--kpi-color:${s.col};background:${s.bg};">${content}</div>`;
+    if(s.static)return `<div data-kpi="${s.key}" class="rc-kpi rc-kpi-static" style="--kpi-color:${s.col};background:${s.bg};">${content}</div>`;
     const active=(s.key==='all'&&!rc_kpiFilter)||rc_kpiFilter===s.key;
-    return `<button type="button" class="rc-kpi ${active?'active':''}" style="--kpi-color:${s.col};background:${s.bg};" title="${esc(s.title)}" aria-pressed="${active}" onclick="rc_selectKpi('${s.key}')">${content}</button>`;
+    return `<button type="button" data-kpi="${s.key}" class="rc-kpi ${active?'active':''}" style="--kpi-color:${s.col};background:${s.bg};" title="${esc(s.title)}" aria-pressed="${active}" onclick="rc_selectKpi('${s.key}')">${content}</button>`;
   }).join('');
 
   if(!rows.length){
@@ -3695,9 +3729,37 @@ function rc_render(){
   });
 
   html += '</tbody></table>';
-  document.getElementById('rc_area').innerHTML = html;
+  const mobileRows=rows.map(r=>`<details class="phone-row"><summary><span><strong>${esc(r.promoter||'—')}</strong><small>${[r.schedStore,r.schedBrand].filter(Boolean).map(esc).join(' · ')}</small></span>${badge(r.status)}<b aria-hidden="true">›</b></summary><div>${esc(r.day)} · Mission ${ocMissionLink(r.missionId)}<br>Questionnaire ${check(r.hasQ)} · Sales ${check(r.hasS)} · Special ${rcSpecialCell(r)}<br>Pieces sold ${esc(String(r.pieces??'—'))} · Turnover ${esc(String(r.turnover??'—'))}</div></details>`).join('');
+  document.getElementById('rc_area').innerHTML = html+'<div class="phone mobile-rows">'+mobileRows+'</div>';
 }
 
+const phoneLayout=matchMedia('(max-width: 700px)');
+function syncPhoneLayout(){
+  const menu=document.getElementById('app-menu');
+  const header=document.querySelector('.header');
+  const mobile=phoneLayout.matches;
+  menu.close();
+  for(const tab of document.querySelectorAll('[id^="hdr-tab-"]')){
+    if(mobile)menu.querySelector('nav').append(tab);
+    else header.insertBefore(tab,header.querySelector('.header-right'));
+  }
+  document.getElementById(mobile?'phone-sync':'rc_subline').append(document.getElementById('rc_sync_badge'));
+}
+function togglePhoneFilters(open){
+  const toolbar=document.querySelector('.rc-toolbar');
+  const expanded=open??!toolbar.classList.contains('filters-open');
+  toolbar.classList.toggle('filters-open',expanded);
+  document.getElementById('phone-filter').setAttribute('aria-expanded',expanded);
+}
+function updatePhoneSummary(){
+  const dates=[...new Set(['rc_from','rc_to'].map(id=>document.getElementById(id).value).filter(Boolean))];
+  document.getElementById('phone-date').textContent=dates.map(d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})).join(' – ')||'Date range';
+  const names={missing:'Missing reports',partial:'Partial reports',reported:'Reported shifts',compliance:'Compliant shifts',absent:'Absent shifts',absent_backup:'Absent with backup'};
+  document.getElementById('phone-results-title').textContent=names[rc_kpiFilter]||'Reports';
+}
+phoneLayout.addEventListener('change',syncPhoneLayout);
+syncPhoneLayout();
+if(phoneLayout.matches)setView('rc');
 loadData();
 </script>
 <script src="admin.js?v=20261015-3"></script>
