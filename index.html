@@ -405,8 +405,19 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 .phone{display:block}.header{display:flex;flex-wrap:nowrap;gap:12px;padding:8px 12px}.header h1,.header-right{display:none}.menu-trigger{color:white;background:transparent;border:0;font-size:22px}
 #rc-page{overflow-y:auto!important;display:flex;min-height:0}.rc-toolbar{flex:none;display:flex;flex-wrap:wrap}
 .phone-controls,.phone-results{display:flex;width:100%}.phone button,.phone-results summary{padding:7px 10px;border-radius:6px;border:1px solid var(--g300);background:white}
-#phone-date{flex:1;text-align:left}#rc_record_report_type{width:100%;max-width:none}
-.rc-toolbar:not(.filters-open)>:not(.phone-controls):not(#rc_record_report_type),.rc-toolbar>button[onclick^="rc_export"],.rc-toolbar>#rc_subline{display:none!important}
+#rc-page .rc-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.rc-toolbar label[for=rc_from],.rc-toolbar label[for=rc_to]{grid-row:1;display:block}
+.rc-toolbar #rc_from,.rc-toolbar #rc_to{grid-row:2;width:100%;min-width:0;box-sizing:border-box;font:inherit}
+.rc-toolbar label[for=rc_from],.rc-toolbar #rc_from{grid-column:1}
+.rc-toolbar label[for=rc_to],.rc-toolbar #rc_to{grid-column:2}
+#rc_filter_bar{display:contents}
+#rc_filter_agency,#rc_filter_sector{grid-row:3}
+#rc_filter_bar>.rc-ms,#rc_filter_bar .rc-ms-btn{width:100%;min-width:0;max-width:100%}
+#rc_filter_bar .rc-ms-panel{width:min(250px,85vw)}
+#rc_filter_bar>.rc-ms:nth-child(even) .rc-ms-panel{left:auto;right:0}
+.phone-more{grid-column:1/-1;grid-row:4;padding:7px;border:1px solid var(--g300);border-radius:6px;background:white;color:var(--blue);font:inherit}
+.rc-toolbar #rc_record_report_type,.rc-toolbar #rc_sap_picker{grid-column:1/-1;width:100%;max-width:100%}
+.rc-toolbar:not(.filters-open) :is(#rc_record_report_type,#rc_sap_picker,#rc_filter_bar>.rc-ms:not(#rc_filter_agency):not(#rc_filter_sector),button[onclick="rc_resetFilters()"]),.rc-toolbar>button[onclick^="rc_export"],.rc-toolbar>#rc_subline{display:none!important}
 #rc_stats{padding:8px!important}#rc_kpis{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px!important}
 #rc_kpis .rc-kpi{order:4;grid-column:span 3;min-width:0;padding:7px 2px;align-items:center;text-align:center}
 #rc_kpis [data-kpi=compliance],#rc_kpis [data-kpi=turnover],#rc_kpis [data-kpi=pieces]{grid-column:span 4;background:#eef4ff!important;order:1}
@@ -500,10 +511,10 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
   <!-- Reporting Check page -->
   <div id="rc-page" style="display:none;flex-direction:column;overflow:hidden;flex:1;">
     <div class="rc-toolbar">
-      <div class="phone phone-controls"><button id="phone-date" onclick="togglePhoneFilters(true)">Date range</button><button id="phone-filter" aria-expanded="false" onclick="togglePhoneFilters()">Filters</button></div>
-      <span class="rc-toolbar-label">From</span>
+      <button class="phone phone-more" id="phone-filter" type="button" aria-expanded="false" onclick="togglePhoneFilters()">More filters ▾</button>
+      <label class="rc-toolbar-label" for="rc_from">From</label>
       <input class="rc-toolbar-control" type="date" id="rc_from" min="2026-01-01" onchange="rc_dateChanged()">
-      <span class="rc-toolbar-label">To</span>
+      <label class="rc-toolbar-label" for="rc_to">To</label>
       <input class="rc-toolbar-control" type="date" id="rc_to" min="2026-01-01" onchange="rc_dateChanged()">
       <select class="rc-toolbar-control" id="rc_record_report_type" onchange="rc_reportTypeChanged()" title="Choose the report type"><option value="">All report types</option></select>
       <div class="rc-sap-picker rc-ms" id="rc_sap_picker">
@@ -3749,11 +3760,11 @@ function togglePhoneFilters(open){
   const toolbar=document.querySelector('.rc-toolbar');
   const expanded=open??!toolbar.classList.contains('filters-open');
   toolbar.classList.toggle('filters-open',expanded);
-  document.getElementById('phone-filter').setAttribute('aria-expanded',expanded);
+  const button=document.getElementById('phone-filter');
+  button.setAttribute('aria-expanded',expanded);
+  button.textContent=expanded?'Fewer filters ▴':'More filters ▾';
 }
 function updatePhoneSummary(){
-  const dates=[...new Set(['rc_from','rc_to'].map(id=>document.getElementById(id).value).filter(Boolean))];
-  document.getElementById('phone-date').textContent=dates.map(d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})).join(' – ')||'Date range';
   const names={missing:'Missing reports',partial:'Partial reports',reported:'Reported shifts',compliance:'Compliant shifts',absent:'Absent shifts',absent_backup:'Absent with backup'};
   document.getElementById('phone-results-title').textContent=names[rc_kpiFilter]||'Reports';
 }
