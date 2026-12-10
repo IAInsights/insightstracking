@@ -446,13 +446,12 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 }
 @media(max-width:700px){
 #main-filter-toolbar:not([style*="display: none"]):not([style*="display:none"]),#closing-page .oc-head{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:8px 10px}
-.workflow-dates{display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.workflow-dates label,.card-tools label{display:grid;gap:4px;font-size:12px;color:var(--g600)}
-.workflow-dates input,.card-tools textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--g300);border-radius:6px;background:white;padding:6px;font:inherit}
+.card-tools label{display:grid;gap:4px;font-size:12px;color:var(--g600)}
+.card-tools textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--g300);border-radius:6px;background:white;padding:6px;font:inherit}
 #main_filter_bar{display:contents}#main_filter_bar>.rc-ms,#main_filter_bar .rc-ms-btn{min-width:0;width:100%}
 #main_filter_bar .rc-ms-panel{width:min(250px,85vw)}#main_filter_bar>.rc-ms:nth-child(even) .rc-ms-panel{left:auto;right:0}
-#main_filter_agency,#oc-filter-agency{grid-area:2/1}#main_filter_sector,#oc-filter-sector{grid-area:2/2}
-.workflow-more{grid-row:3}.main-filter-title{display:none}
+#main_filter_agency,#oc-filter-agency{grid-area:1/1}#main_filter_sector,#oc-filter-sector{grid-area:1/2}
+.main-filter-title{display:none}
 #main-filter-toolbar:not(.workflow-expanded) :is(#main_filter_client,#main_filter_sap,.main-filter-reset),.oc-head:not(.workflow-expanded)>.oc-filter:not(#oc-filter-agency):not(#oc-filter-sector){display:none}
 .card-tools{display:grid;gap:6px;padding:0 12px 12px}.bi-link{display:inline-flex;align-items:center;gap:7px;width:fit-content;font-size:12px;font-weight:650;color:var(--blue);padding:5px 0}
 .bi-mark{display:inline-flex;align-items:flex-end;gap:1px;height:16px}.bi-mark i{width:5px;border-radius:1px;background:#d99d00;height:45%}.bi-mark i:nth-child(2){height:72%;background:#e6ac08}.bi-mark i:last-child{height:100%;background:#f4c628}
@@ -525,7 +524,7 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
   </div>
 
   <div id="main-filter-toolbar" class="main-filter-toolbar" style="display:none;">
-    <span class="main-filter-title">Filters</span><div class="workflow-dates phone"><label>From<input type="date" id="review-from" onchange="applyFilter()"></label><label>To<input type="date" id="review-to" onchange="applyFilter()"></label></div><button type="button" class="phone phone-more workflow-more" aria-expanded="false" onclick="toggleWorkflowFilters(this)">More filters ▾</button>
+    <span class="main-filter-title">Filters</span>
     <div id="main_filter_bar" class="rc-filter-bar"></div>
     <button type="button" class="main-filter-reset" onclick="main_resetFilters()">Reset</button>
   </div>
@@ -589,7 +588,7 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 
   <div id="closing-page" style="display:none;flex:1;min-height:0;">
     <div class="oc-shell">
-      <div class="oc-head"><div class="workflow-dates phone"><label>From<input type="date" id="closing-from" onchange="oc_render()"></label><label>To<input type="date" id="closing-to" onchange="oc_render()"></label></div><button type="button" class="phone phone-more workflow-more" aria-expanded="false" onclick="toggleWorkflowFilters(this)">More filters ▾</button>
+      <div class="oc-head">
         <select class="oc-filter" id="oc-filter-report-type" onchange="oc_filtersChanged()" aria-label="Filter by report type"><option value="">All report types</option><option value="BI Insights" selected>BI Insights</option></select>
         <select class="oc-filter" id="oc-filter-sap" onchange="oc_render()"><option value="">All SAP codes</option></select>
         <select class="oc-filter" id="oc-filter-client" onchange="oc_render()"><option value="">All clients</option></select>
@@ -1005,6 +1004,7 @@ function main_filterValues(row,def){
 }
 function main_rowMatchesFilters(row,ignoreKey=''){
   return MAIN_FILTER_DEFS.every(def=>{
+    if(phoneLayout.matches&&!['agency','sector'].includes(def.key))return true;
     if(def.key===ignoreKey||(main_filterMode[def.key]||'all')==='all')return true;
     const selected=main_filterState[def.key]||new Set();
     return main_filterValues(row,def).some(value=>selected.has(value));
@@ -1121,7 +1121,6 @@ function main_toggleFilter(key,event){
   }
 }
 function main_resetFilters(silent=false){
-  for(const id of ['review-from','review-to'])document.getElementById(id).value='';
   main_filterOptions={};main_filterState={};main_filterMode={};
   if(!silent)applyFilter();
 }
@@ -1363,7 +1362,7 @@ function setView(v){
 function applyFilter(){
   const baseRows=main_viewRows();
   main_populateFilters(baseRows);
-  const rows=baseRows.filter(row=>main_rowMatchesFilters(row)&&workflowDateMatch(row,"review"));
+  const rows=baseRows.filter(row=>main_rowMatchesFilters(row));
   renderCards(rows);
 }
 function renderStats(rows){
@@ -1507,16 +1506,6 @@ function mainWorkflowDetail(record){
     action=`<div class="oc-state ok">✓ Validated by ${esc(record.validated_by||'—')}</div>${isSent?`<div style="margin-top:8px;padding:9px;border-radius:7px;background:var(--green-light);color:var(--green);font-size:11px;font-weight:700;text-align:center;">Final report was sent · ${fd(record.email_sent_date||record.first_report_date)||'—'}</div>`:`<button class="btn-unvalidate" onclick="doUnvalidate(${record.id})" style="width:100%;margin-top:8px;">Undo validation</button>`}`;
   }
   return `<div class="oc-detail-head"><div class="oc-eyebrow">${view==='pending'?'Report validation':'Validated report'}</div><div class="oc-detail-title">${esc(record.Title||shortBrands(record).join(', ')||'Untitled report')}</div><div class="oc-detail-sub">Mission ${ocMissionLinks(record)} · SAP ${ocSapLink(record.sapcode)} · ${esc(reportTypes)}</div><div class="oc-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="oc-detail-body"><div class="oc-section"><div class="oc-section-title">Reporting compliance</div><div style="font-size:11.5px;color:${Number(record.reporting_compliance_pct)>=75?'var(--green)':'var(--amber)'};font-weight:700;">${esc(compliance)}</div></div>${isBISpecial?`<div class="oc-section"><div class="oc-section-title">Special reports · ClubAvolta</div>${mainWorkflowSpecial(record)}</div>`:''}<div class="oc-section"><div class="oc-section-title">Power BI</div>${pbi?`<a class="oc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer">${esc(pbiName)}</a>`:`<div class="oc-meta">${esc(pbiName)} · No Power BI link set.</div>`}</div><div class="oc-section"><div class="oc-section-title">Review notes</div>${view==='pending'?`<textarea class="notes-ta" rows="4" placeholder="Add notes…" onblur="saveNote(${record.id},this.value)" style="width:100%;">${esc(record.comments_status||'')}</textarea>`:`<div style="font-size:11px;color:var(--g600);">${esc(record.comments_status||'No review notes.')}</div>`}</div><div class="oc-section"><div class="oc-section-title">${view==='pending'?'Validation':'Final status'}</div>${action}</div></div><div class="oc-detail-foot" style="color:${isValidated?'var(--green)':'var(--amber)'}">${isSent?'Final report sent':isValidated?'Validated and ready':'Waiting for validation'}</div>`;
-}
-function toggleWorkflowFilters(button){
-  const open=button.parentElement.classList.toggle('workflow-expanded');
-  button.setAttribute('aria-expanded',open);
-  button.textContent=open?'Fewer filters ▴':'More filters ▾';
-}
-function workflowDateMatch(record,page){
-  if(!phoneLayout.matches)return true;
-  const from=document.getElementById(page+'-from').value,to=document.getElementById(page+'-to').value;
-  return (!from||String(record.enddate||record.startdate||'').slice(0,10)>=from)&&(!to||String(record.startdate||record.enddate||'9999').slice(0,10)<=to);
 }
 function phoneWorkflowList(records,closing){
   const heading=closing?'Closing soon':'Reports under review';
@@ -1945,7 +1934,7 @@ function oc_populateFilters(){
   const records=[...oc_rows,...oc_sentRows];
   ocSetOptions('oc-filter-report-type',['BI Insights',...records.flatMap(shortReportTypes)],'report types');
   const reportType=(document.getElementById('oc-filter-report-type')?.value||'').trim().toLowerCase();
-  const available=records.filter(record=>!reportType||ocHasReportType(record,reportType));
+  const available=phoneLayout.matches?records:records.filter(record=>!reportType||ocHasReportType(record,reportType));
   ocSetOptions('oc-filter-sap',available.map(record=>record.sapcode),'SAP codes');
   ocSetOptions('oc-filter-client',available.map(ocClient).filter(value=>referenceOptionAllowed('client',value)),'clients');
   ocSetOptions('oc-filter-agency',available.flatMap(ocAgencies),'agencies');
@@ -1958,10 +1947,9 @@ function oc_filteredRows(source=oc_rows){
         client=document.getElementById('oc-filter-client')?.value||'',
         agency=document.getElementById('oc-filter-agency')?.value||'',
         sector=document.getElementById('oc-filter-sector')?.value||'';
-  return source.filter(record=>(!reportType||ocHasReportType(record,reportType))&&(!sap||record.sapcode===sap)&&(!client||ocClient(record)===client)&&(!agency||ocAgencies(record).includes(agency))&&(!sector||ocSectors(record).includes(sector)));
+  return source.filter(record=>(phoneLayout.matches||((!reportType||ocHasReportType(record,reportType))&&(!sap||record.sapcode===sap)&&(!client||ocClient(record)===client)))&&(!agency||ocAgencies(record).includes(agency))&&(!sector||ocSectors(record).includes(sector)));
 }
 function oc_resetFilters(){
-  for(const id of ['closing-from','closing-to'])document.getElementById(id).value='';
   ['oc-filter-sap','oc-filter-client','oc-filter-agency','oc-filter-sector'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const reportType=document.getElementById('oc-filter-report-type');if(reportType)reportType.value='BI Insights';
   oc_populateFilters();oc_render();
@@ -1969,7 +1957,7 @@ function oc_resetFilters(){
 function oc_select(id){oc_selectedId=id;oc_render();}
 function oc_readOnlyCheck(value,label,help){return `<div class="oc-check"><span class="oc-check-icon ${value?'ok':'missing'}">${value?'✓':'✕'}</span><div><div class="oc-check-label">${esc(label)}</div><div class="oc-check-help">${esc(help)}</div></div><span class="oc-state ${value?'ok':'missing'}">${value?'Complete':'Missing'}</span></div>`;}
 function oc_render(){
-  const rows=oc_filteredRows().filter(row=>workflowDateMatch(row,'closing')),list=document.getElementById('oc-list'),sub=document.getElementById('oc-subline');
+  const rows=oc_filteredRows(),list=document.getElementById('oc-list'),sub=document.getElementById('oc-subline');
   if(sub)sub.textContent=`${rows.length} pending final report${rows.length===1?'':'s'} · stays until Sent or N+20${oc_schemaReady?'':' · database setup required'}`;
   oc_renderHistory();
   if(!list)return;
@@ -3835,7 +3823,7 @@ function updatePhoneSummary(){
 phoneLayout.addEventListener('change',()=>{
   syncPhoneLayout();
   if(view==='pending')applyFilter();
-  if(view==='closing')oc_render();
+  if(view==='closing'){oc_populateFilters();oc_render();}
 });
 syncPhoneLayout();
 if(phoneLayout.matches)setView('rc');
