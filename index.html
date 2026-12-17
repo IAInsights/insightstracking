@@ -456,6 +456,20 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 .card-tools{display:grid;gap:6px;padding:0 12px 12px}.bi-link{display:inline-flex;align-items:center;gap:7px;width:fit-content;font-size:12px;font-weight:650;color:var(--blue);padding:5px 0}
 .bi-mark{display:inline-flex;align-items:flex-end;gap:1px;height:16px}.bi-mark i{width:5px;border-radius:1px;background:#d99d00;height:45%}.bi-mark i:nth-child(2){height:72%;background:#e6ac08}.bi-mark i:last-child{height:100%;background:#f4c628}
 }
+/* Wrap before the report type or export controls lose their usable width. */
+@media(min-width:701px){
+  #rc-page .rc-toolbar{flex-wrap:wrap}
+  #rc_record_report_type{flex:0 0 auto;min-width:145px;max-width:220px}
+  .rc-toolbar>button{flex-shrink:0}
+}
+@media(min-width:701px) and (max-width:1650px){
+  .rc-toolbar #phone-filter{display:block;order:2;grid-area:auto;width:auto;padding:6px 10px}
+  #rc_filter_bar{display:contents}
+  #rc_filter_agency,#rc_filter_sector{order:1}
+  .rc-toolbar>button:not(#phone-filter),.rc-toolbar>#rc_subline{order:3}
+  #rc-page .rc-toolbar>#rc_sap_picker,#rc_filter_bar>.rc-ms:not(#rc_filter_agency):not(#rc_filter_sector){order:4}
+  .rc-toolbar:not(.filters-open) :is(#rc_sap_picker,#rc_filter_bar>.rc-ms:not(#rc_filter_agency):not(#rc_filter_sector)){display:none!important}
+}
 </style>
 </head>
 <body>
