@@ -470,24 +470,140 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
   #rc-page .rc-toolbar>#rc_sap_picker,#rc_filter_bar>.rc-ms:not(#rc_filter_agency):not(#rc_filter_sector){order:4}
   .rc-toolbar:not(.filters-open) :is(#rc_sap_picker,#rc_filter_bar>.rc-ms:not(#rc_filter_agency):not(#rc_filter_sector)){display:none!important}
 }
+
+/* Shared navigation and reporting surfaces */
+:root{
+  --blue:#2C519B;--blue-dark:#203f7b;--blue-light:#eaf0fa;
+  --purple:var(--blue);--purple-light:var(--blue-light);
+  --g50:#f5f7fa;--g100:#edf0f4;--g200:#dce2ea;--g300:#c5cfdc;
+  --g500:#647287;--g600:#526174;--g700:#38475a;--g900:#192639;
+  --tracker-rail:202px;--tracker-line:#a8b4c0;
+}
+body{height:100dvh;padding-left:var(--tracker-rail)}
+.tracker-rail{position:fixed;inset:0 auto 0 0;z-index:20;width:var(--tracker-rail);display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--g200);padding:20px 10px 12px}
+.tracker-brand{display:flex;align-items:center;gap:10px;color:#193770;font-size:18px;letter-spacing:-.6px}
+.tracker-rail>.tracker-brand{padding:4px 8px 24px}
+.tracker-mark{display:inline-flex;align-items:flex-end;gap:3px;height:21px}
+.tracker-mark i{display:block;width:5px;border-radius:2px;background:var(--blue)}
+.tracker-mark i:nth-child(1){height:38%}.tracker-mark i:nth-child(2){height:68%}.tracker-mark i:nth-child(3){height:100%}
+.tracker-rail nav,#app-menu nav{display:flex;flex-direction:column;gap:4px}
+.tracker-rail .tab-btn,#app-menu nav .tab-btn{display:flex;gap:10px;align-items:center;min-height:42px;height:auto;flex:none;margin:0;padding:9px 10px;text-align:left;font-family:inherit;font-size:13px;font-weight:550;line-height:1.35;background:#fff;color:var(--g700);border:0;border-radius:8px}
+.tracker-rail .tab-btn:hover,#app-menu nav .tab-btn:hover{background:var(--g50)}
+.tracker-rail .tab-btn.active,#app-menu nav .tab-btn.active{color:var(--blue);background:var(--blue-light);font-weight:700}
+.tab-btn svg,.menu-trigger svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tracker-rail .drawer-brand{border-top:1px solid var(--g200);margin-top:auto;padding:12px 6px 0;display:grid;grid-template-columns:30px 1fr;gap:4px 8px;align-items:center;justify-items:start;text-align:left}
+.tracker-rail .drawer-brand .home-travel-logo{grid-row:span 2;transform:scale(.52);transform-origin:left center;width:54px}
+.tracker-rail .drawer-brand strong{font-size:11px}.tracker-rail .drawer-brand small{font-size:9px;line-height:1.4}
+.header.tracker-heading{height:57px;min-height:48px;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;background:white;color:var(--g900);padding:0 20px;border-bottom:1px solid var(--g200);box-shadow:none}
+.tracker-heading h1{display:block;flex:0 1 auto;margin:0;font-size:clamp(18px,1.55vw,23px);font-weight:750;letter-spacing:-.6px;white-space:normal}
+.tracker-heading time{margin-left:auto;color:var(--g600);font-size:12px;font-variant-numeric:tabular-nums}
+.tracker-heading .header-right{display:flex;flex:0 0 auto;margin-left:auto;order:0}
+.tracker-heading time:not([hidden])+.header-right{margin-left:0}
+.tracker-heading .app-release summary{border:1px solid var(--g200);color:var(--g600);background:white}
+.tracker-heading .menu-trigger{display:none;width:34px;height:34px;padding:7px;border-radius:7px;color:var(--blue);background:white;border:1px solid var(--g200);cursor:pointer}
+.tracker-heading .menu-trigger svg{display:block}
+:where(.tracker-rail,#app-menu,.home-page,.tracker-heading) button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.page{min-width:0;min-height:0}
+.main-filter-toolbar,.oc-head{justify-content:flex-start}
+#main-filter-toolbar .main-filter-title{display:block;font-weight:650;font-size:11px;color:var(--g600)}
+.oc-list,.oc-detail,#rc_area,.oc-history,.admin-card{border-radius:10px}
+.oc-body{grid-template-columns:minmax(0,1fr) minmax(245px,27%);min-width:0}
+.oc-detail-title,.oc-name{white-space:normal;overflow-wrap:anywhere}
+.oc-table td,#rc_area table tbody tr+tr>td{border-top:1px solid var(--tracker-line)}
+.phone-row+.phone-row,.workflow-card+.workflow-card{border-top:1px solid var(--tracker-line)}
+#rc_area{overflow-x:auto!important}
+#rc-page .rc-toolbar{background:white}
+#rc-page :is(.rc-toolbar-control,.rc-ms-btn),.oc-filter{border-radius:7px}
+@media(min-width:701px){#rc_area table{min-width:900px}.oc-list .oc-table{min-width:800px}}
+@media(max-width:1099px){
+  body{padding-left:0}.tracker-rail{display:none}.tracker-heading .menu-trigger{display:inline-grid;place-items:center}
+  .header.tracker-heading{height:49px;padding:0 12px}
+}
+@media(min-width:701px) and (max-width:1050px){
+  .oc-body{grid-template-columns:minmax(0,1fr)}.oc-list,.oc-detail{min-width:0}
+}
+
+/* Home dashboard */
+.home-page{width:100%;max-width:1560px;margin:0 auto;min-width:0;gap:12px;padding:16px 20px 10px}
+.home-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.home-kpi,.home-panel{background:white;border:1px solid var(--g200);border-radius:11px;box-shadow:0 2px 8px rgba(22,43,74,.035)}
+.home-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 13px;min-height:92px;min-width:0}
+.home-kpi-label{margin:0;font-size:12px;line-height:1.25;color:var(--g600);font-weight:600;text-transform:none;letter-spacing:0}
+.home-kpi-value{font:710 clamp(22px,2.1vw,32px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.home-kpi small{font-size:10.5px;line-height:1.35;color:var(--g600)}
+.tracker-ready{color:#17643f}
+.home-visuals{flex:1;min-height:374px;max-height:740px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(162px,.85fr) minmax(184px,1fr);gap:12px}
+.home-visuals>.home-panel{display:flex;flex-direction:column;grid-column:span 4;min-width:0;min-height:0}
+.home-visuals>.home-volume-panel{grid-column:span 7}.home-visuals>.home-ending-panel{grid-column:span 5}
+.home-panel-head{align-items:baseline;flex-wrap:wrap;flex:none;gap:3px 9px;padding:11px 13px;border-color:var(--g200)}
+.home-panel-head h2{font-size:14px;line-height:1.3;letter-spacing:-.2px;font-weight:700}
+.home-panel-head span{font-size:10.5px;color:var(--g600)}
+.home-panel-content,.home-visuals #home_country,.home-visuals #home_sector{min-height:0;flex:1;max-height:none;overflow:auto}
+.home-placeholder{padding:14px;font-size:12px;color:var(--g600)}
+.home-compliance-row{grid-template-columns:minmax(0,1.65fr) minmax(40px,1fr) 36px;gap:7px;min-height:32px;padding:6px 11px;border-bottom-color:var(--g200)}
+.home-compliance-name{white-space:normal;overflow-wrap:anywhere;font-size:11.5px}.home-compliance-pct{font:650 12px/1.3 Inter,system-ui,sans-serif}
+.home-bar{height:6px}.home-queue{border-collapse:separate;border-spacing:0;width:100%;font-size:11.5px}
+.home-queue th,.home-queue td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--g200)}
+.home-queue thead th{position:sticky;top:0;background:var(--g50);color:var(--g600);font-size:10.5px}
+.home-queue tbody th{font-weight:550;overflow-wrap:anywhere}
+.home-queue :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.home-queue button,.tracker-link,#home-chart-toggle{font:inherit;color:var(--blue);background:transparent;border:0;cursor:pointer;text-underline-offset:3px}
+.home-queue button{text-decoration:underline}.home-ending-list{list-style:none;margin:0;padding:0 13px}
+.home-ending-list li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--g200);font-size:12px}
+.home-ending-list strong{font-weight:600;overflow-wrap:anywhere}.home-ending-list time{white-space:nowrap;color:var(--g600)}
+.home-compliance-note{padding:0 1px;background:transparent;border:0;text-align:left;color:var(--g600);font-size:10.5px}
+.home-volume-chart{padding:8px 13px}.tracker-volume-legend{display:flex;justify-content:flex-end;gap:12px;font-size:10.5px;color:var(--g600)}
+.tracker-volume-legend span::before{content:"";width:8px;height:8px;display:inline-block;margin-right:4px;border-radius:2px;background:#acc7ed}
+.tracker-volume-legend span+span::before{background:var(--blue)}
+.home-volume-chart svg{display:block;width:100%;height:clamp(115px,21vh,215px)}.home-volume-chart svg text{font:10px system-ui,sans-serif;fill:var(--g600)}
+.tracker-volume-values summary{width:fit-content;cursor:pointer;color:var(--blue);font-size:11px;font-weight:650}
+.tracker-volume-values>div{overflow:auto}.tracker-volume-values table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.tracker-volume-values td,.tracker-volume-values th{padding:4px;text-align:right}
+#home-chart-toggle{display:none}
+@media(min-width:701px) and (max-width:899px){
+ .home-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-visuals{flex:none;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,220px) auto}
+ .home-visuals>.home-panel{grid-column:span 1}.home-visuals>.home-queue-panel{grid-column:1/-1;max-height:270px}
+}
+@media(max-width:700px){
+ .tracker-heading time{font-size:10px}.tracker-heading .release-panel{width:min(350px,90vw)}
+ #main-filter-toolbar .main-filter-title{display:none}
+ .home-page{padding:10px;gap:9px}.home-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .home-kpi{min-height:80px;padding:10px 12px;gap:4px}.home-kpi-value{font-size:24px}
+ #home-chart-toggle{display:block;align-self:center;padding:8px 18px;background:white;border:1px solid var(--g300);border-radius:7px;font:600 12px/1.3 Inter,system-ui,sans-serif}
+ #home-chart-toggle[aria-expanded="false"]+.home-visuals{display:none}
+ .home-visuals{flex:none;display:flex;flex-direction:column;min-height:0;max-height:none;gap:9px}
+ .home-visuals>.home-panel{max-height:320px}.home-volume-chart svg{height:auto}
+ .home-queue :is(td,th){padding:8px}
+ #rc_area{overflow:visible!important}
+}
 </style>
 </head>
 <body>
 
-<dialog id="app-menu" aria-label="Navigation"><form method="dialog"><strong>Reporting Tracking &amp; Validation</strong><button aria-label="Close menu">×</button></form><nav></nav><footer class="drawer-brand"><div class="home-travel-logo" aria-hidden="true"><span class="home-travel-logo-main"></span><span class="home-travel-logo-piece"></span></div><strong>Globe Travel Retail</strong><small>For professional use only. Do not share this link.</small></footer></dialog>
-<div class="header">
-  <button class="phone menu-trigger" aria-label="Open navigation" onclick="document.getElementById('app-menu').showModal()">☰</button><strong class="phone" id="mobile-title">Home</strong>
-  <h1>Reporting Tracking &amp; Validation</h1>
-  <button class="tab-btn active" id="hdr-tab-home" onclick="setView('home')">Home</button>
-  <button class="tab-btn"        id="hdr-tab-rc"      onclick="setView('rc')">Reporting Tracking</button>
-  <button class="tab-btn"        id="hdr-tab-pending" onclick="setView('pending')">Reports under review</button>
-  <button class="tab-btn"        id="hdr-tab-closing" onclick="setView('closing')">Closing Soon</button>
-  <button class="tab-btn" id="hdr-tab-admin" onclick="setView('admin')">Admin</button>
+<dialog id="app-menu" aria-label="Navigation"><form method="dialog"><div class="tracker-brand"><span class="tracker-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Insights Tracker</strong></div><button aria-label="Close navigation">×</button></form><nav aria-label="Pages"></nav><footer class="drawer-brand"><div class="home-travel-logo" aria-hidden="true"><span class="home-travel-logo-main"></span><span class="home-travel-logo-piece"></span></div><strong>Globe Travel Retail</strong><small>For professional use only. Do not share this link.</small></footer></dialog>
+<aside id="tracker-rail" class="tracker-rail" aria-label="Application navigation">
+  <div class="tracker-brand"><span class="tracker-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Insights Tracker</strong></div>
+  <nav id="tracker-nav" aria-label="Pages">
+    <button type="button" class="tab-btn active" id="hdr-tab-home" onclick="setView('home')" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+    <button type="button" class="tab-btn" id="hdr-tab-rc" onclick="setView('rc')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4m0 16h17M8 16v-4m5 4V7m5 9v-6"/></svg><span>Reporting Tracking</span></button>
+    <button type="button" class="tab-btn" id="hdr-tab-pending" onclick="setView('pending')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 15l6 6 M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></svg><span>Reports under review</span></button>
+    <button type="button" class="tab-btn" id="hdr-tab-closing" onclick="setView('closing')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg><span>Closing Soon</span></button>
+    <button type="button" class="tab-btn" id="hdr-tab-admin" onclick="setView('admin')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Admin</span></button>
+  </nav>
+  <footer class="drawer-brand"><div class="home-travel-logo" aria-hidden="true"><span class="home-travel-logo-main"></span><span class="home-travel-logo-piece"></span></div><strong>Globe Travel Retail</strong><small>For professional use only. Do not share this link.</small></footer>
+</aside>
+<header class="header tracker-heading">
+  <button type="button" class="menu-trigger" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="app-menu" onclick="document.getElementById('app-menu').showModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <h1 id="mobile-title">Home dashboard</h1>
+  <time id="home-today"></time>
   <div class="header-right">
     <details class="app-release">
-      <summary title="Open version history">V2026.10.15.3</summary>
+      <summary title="Open version history">V2026.12.21</summary>
       <div class="release-panel" style="left:auto;right:0;">
-        <div class="release-heading">New version V2026.10.15.3</div>
+        <div class="release-heading">V2026.12.21</div>
+        <ul class="release-list"><li>Home brings reporting and compliance together, with compact KPIs, monthly first sends and upcoming campaign endings.</li><li>Pages are in the left navigation. On smaller screens, open the menu to switch pages.</li></ul>
+        <div class="release-heading">V2026.10.15.3</div>
         <div class="release-date">What&rsquo;s new:</div>
         <ul class="release-list">
           <li>Club Avolta submissions now use a sanitized status index, so Reporting Tracking works consistently for all users without an extra login.</li>
@@ -499,7 +615,7 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
       </div>
     </details>
   </div>
-</div>
+</header>
 
 <div class="page">
   <div id="home-page" class="home-page">
@@ -514,24 +630,27 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
       </div>
     </div>
     <div id="home_kpis" class="home-kpis"></div>
-    <div class="home-grid">
+    <button type="button" id="home-chart-toggle" aria-controls="home_visuals" aria-expanded="false" onclick="home_toggleCharts(this)">Show charts</button>
+    <div class="home-visuals" id="home_visuals">
+      <section class="home-panel home-volume-panel">
+        <div class="home-panel-head"><h2>Monthly reporting volume</h2><span>BI Insights · first sends</span></div>
+        <div id="home_volume" class="home-panel-content"><p class="home-placeholder">Loading monthly totals…</p></div>
+      </section>
+      <section class="home-panel home-ending-panel">
+        <div class="home-panel-head"><h2>Closing in 7 days</h2><span id="home_ending_count"></span></div>
+        <div id="home_ending" class="home-panel-content"></div>
+      </section>
       <section class="home-panel">
-        <div class="home-panel-head"><h3>Compliance by Agency</h3><span>Select an agency</span></div>
+        <div class="home-panel-head"><h2>Compliance by agency</h2><span>Select an agency</span></div>
         <div id="home_country" class="home-compliance-list"></div>
       </section>
       <section class="home-panel">
-        <div class="home-panel-head"><h3>Compliance by sector</h3><span id="home_sector_context">All agencies</span></div>
+        <div class="home-panel-head"><h2>Compliance by sector</h2><span id="home_sector_context">All agencies</span></div>
         <div id="home_sector" class="home-compliance-list"></div>
       </section>
-    </div>
-    <div class="home-bottom">
-      <section class="home-panel">
-        <div class="home-panel-head"><h3>Reports to Validate by Agency</h3></div>
-        <ul id="home_validation_agencies" class="home-agency-counts"></ul>
-      </section>
-      <section class="home-panel">
-        <div class="home-panel-head"><h3>Pending Closing Check by Agency</h3></div>
-        <ul id="home_closing_agencies" class="home-agency-counts"></ul>
+      <section class="home-panel home-queue-panel">
+        <div class="home-panel-head"><h2>Agency workload</h2></div>
+        <div class="home-panel-content"><table class="home-queue"><thead><tr><th scope="col">Agency</th><th scope="col"><button onclick="setView('pending')">Under review</button></th><th scope="col"><button onclick="setView('closing')">Closing check</button></th></tr></thead><tbody id="home_queue"></tbody></table></div>
       </section>
     </div>
     <div id="home_compliance_note" class="home-compliance-note">Home compliance includes BI Insights records only and is calculated through yesterday. Today and future shifts are excluded.</div>
@@ -1173,6 +1292,70 @@ function queueWorkflowCompliance(){
   if(workflowComplianceReady)return;
   workflowComplianceTimer=setTimeout(()=>{ensureWorkflowCompliance();},250);
 }
+function home_monthlyVolume(records,year,asOf){
+  const series=[Array(12).fill(0),Array(12).fill(0)];
+  for(const record of records){
+    if(record.cancelled_date||!homeIsBiInsights(record))continue;
+    const dates=[record.first_report_date,record.email_sent_date].filter(Boolean).map(value=>String(value).slice(0,10)).sort();
+    const first=dates[0];
+    if(!first||first>asOf)continue;
+    const index=Number(first.slice(0,4))-(year-1);
+    const month=Number(first.slice(5,7))-1;
+    if((index===0||index===1)&&month>=0&&month<12)series[index][month]++;
+  }
+  return series;
+}
+
+function home_monthlyChart(records,asOf){
+  const year=Number(asOf.slice(0,4));
+  const [previous,current]=home_monthlyVolume(records,year,asOf);
+  const lastMonth=Number(asOf.slice(5,7))-1;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const peak=Math.max(1,...previous,...current);
+  const magnitude=10**Math.floor(Math.log10(peak));
+  const step=Math.max(1,Math.ceil(peak/(4*magnitude/10))*magnitude/10);
+  const ceiling=step*4;
+  const y=value=>125-(value/ceiling)*104;
+  const grid=Array.from({length:5},(_,i)=>{
+    const value=step*i;
+    return `<path d="M32 ${y(value)}H508" stroke="var(--g200)"/><text x="26" y="${y(value)+3}" text-anchor="end">${Number(value.toFixed(1))}</text>`;
+  }).join('');
+  const bars=months.map((month,i)=>{
+    const x=36+i*39;
+    const bar=(value,offset,fill)=>`<rect x="${x+offset}" y="${y(value)}" width="11" height="${125-y(value)}" rx="1.5" fill="${fill}"/>`;
+    return `<g><title>${month} · ${year-1}: ${previous[i]}${i<=lastMonth?' · '+year+': '+current[i]:''}</title>
+      ${bar(previous[i],3,'#acc7ed')}${i<=lastMonth?bar(current[i],16,'var(--blue)'):''}
+      <text x="${x+15}" y="143" text-anchor="middle">${month}</text></g>`;
+  }).join('');
+  const dataRow=(label,values,cutoff)=>`<tr><th scope="row">${label}</th>${values.map((v,i)=>`<td>${i<=cutoff?v:'—'}</td>`).join('')}</tr>`;
+  return `<div class="home-volume-chart">
+    <div class="tracker-volume-legend"><span>${year-1}</span><span>${year}</span></div>
+    <svg viewBox="0 0 512 152" role="img" aria-label="Monthly first sends in ${year-1} and ${year}. Exact counts are in Monthly totals below.">${grid}${bars}</svg>
+    <details class="tracker-volume-values"><summary>Monthly totals</summary><div><table><thead><tr><th>Year</th>${months.map(m=>`<th scope="col">${m}</th>`).join('')}</tr></thead>
+    <tbody>${dataRow(year-1,previous,11)}${dataRow(year,current,lastMonth)}</tbody></table></div></details></div>`;
+}
+
+let home_volumeRequest=null,home_volumeLoadedAt=0,home_volumeAsOf='';
+function home_loadVolume(){
+  const asOf=homeToday(),target=document.getElementById('home_volume');
+  if(home_volumeRequest||(home_volumeAsOf===asOf&&Date.now()-home_volumeLoadedAt<HOME_CACHE_MS))return;
+  if(!allRT.length){target.innerHTML='<p class="home-placeholder">Waiting for report types…</p>';return;}
+  const since=(Number(asOf.slice(0,4))-1)+'-01-01';
+  home_volumeRequest=sbGetAll(`InsightsTracking?select=id,report_type_ids,first_report_date,email_sent_date&cancelled_date=is.null&or=(first_report_date.gte.${since},email_sent_date.gte.${since})&order=id.asc`)
+    .then(records=>{
+      const expanded=target.querySelector('details')?.open;
+      target.innerHTML=home_monthlyChart(records,asOf);
+      if(expanded)target.querySelector('details').open=true;
+      home_volumeLoadedAt=Date.now();home_volumeAsOf=asOf;
+    }).catch(()=>{
+      target.innerHTML='<p class="home-placeholder">Monthly totals could not be loaded. <button type="button" class="tracker-link" onclick="home_loadVolume()">Retry</button></p>';
+    }).finally(()=>{home_volumeRequest=null;});
+}
+function home_toggleCharts(button){
+  const expanded=button.getAttribute('aria-expanded')!=='true';
+  button.setAttribute('aria-expanded',String(expanded));
+  button.textContent=expanded?'Hide charts':'Show charts';
+}
 function home_setTravelLoader(isLoading){
   const loader=document.getElementById('home_travel_loader');
   const page=document.getElementById('home-page');
@@ -1189,6 +1372,7 @@ function home_setTravelLoader(isLoading){
   home_loaderHideTimer=setTimeout(()=>{loader.hidden=true;},300);
 }
 async function home_initIfNeeded(forceReload=false,prefetchedRows=null,complianceReady=false){
+  home_loadVolume();
   const cacheFresh=home_initialized&&home_loadedAt&&(Date.now()-home_loadedAt)<HOME_CACHE_MS;
   if(cacheFresh&&!forceReload){home_render();return;}
   home_setTravelLoader(true);
@@ -1257,18 +1441,39 @@ function home_agencyNames(record){
   return names.length?names:['No value'];
 }
 function home_renderAgencyCounts(){
+  const target=document.getElementById('home_queue');
+  if(home_loading||home_error){
+    target.innerHTML=`<tr><td colspan="3" class="home-placeholder">${home_loading?'Loading agency counts…':'Agency counts unavailable.'}</td></tr>`;
+    return;
+  }
   const agencies=allCo.filter(company=>company.name).slice().sort((a,b)=>Number(a.id)-Number(b.id));
-  const render=(targetId,records,error='')=>{
-    const target=document.getElementById(targetId);
-    if(!target)return;
-    if(home_loading){target.innerHTML='<li class="empty">Loading…</li>';return;}
-    if(error){target.innerHTML='<li class="empty">Could not load agency counts.</li>';return;}
-    const counts=new Map(agencies.map(company=>[String(company.name),0]));
-    records.forEach(record=>new Set(home_agencyNames(record)).forEach(name=>counts.set(name,(counts.get(name)||0)+1)));
-    target.innerHTML=[...counts].map(([name,count])=>`<li class="home-agency-count-row"><span class="home-agency-count-name">${esc(name)}</span><span class="home-agency-count-value">${count}</span></li>`).join('');
-  };
-  render('home_validation_agencies',allRec.filter(record=>!record.validated_date&&!record.first_report_date));
-  render('home_closing_agencies',home_closingRows,home_closingError);
+  const counts=new Map(agencies.map(company=>[company.name,{review:0,closing:0}]));
+  function count(records,key){
+    records.forEach(record=>new Set(home_agencyNames(record)).forEach(name=>{
+      if(!counts.has(name))counts.set(name,{review:0,closing:0});
+      counts.get(name)[key]++;
+    }));
+  }
+  count(allRec.filter(record=>!record.validated_date&&!record.first_report_date),'review');
+  count(home_closingRows,'closing');
+  target.innerHTML=[...counts].map(([name,n])=>`<tr><th scope="row">${esc(name)}</th><td>${n.review}</td><td>${home_closingError?'—':n.closing}</td></tr>`).join('')||'<tr><td colspan="3">No agencies in this period.</td></tr>';
+  if(home_closingError)target.insertAdjacentHTML('beforeend','<tr><td colspan="3" class="home-placeholder">Closing counts unavailable.</td></tr>');
+}
+function home_renderEnding(){
+  const target=document.getElementById('home_ending');
+  const count=document.getElementById('home_ending_count');
+  count.textContent='';
+  if(home_loading||home_error){
+    target.innerHTML=`<p class="home-placeholder">${home_loading?'Loading campaigns…':'Closing dates unavailable.'}</p>`;return;
+  }
+  const today=homeToday(),through=new Date(today+'T00:00:00Z');
+  through.setUTCDate(through.getUTCDate()+6);
+  const end=through.toISOString().slice(0,10);
+  const rows=home_campaigns.filter(r=>!r.final_delivered_report&&r.enddate>=today&&r.enddate<=end)
+    .sort((a,b)=>a.enddate.localeCompare(b.enddate)||String(a.Title||'').localeCompare(String(b.Title||'')));
+  const day=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  count.textContent=day(today)+' – '+day(end)+' · Final report outstanding';
+  target.innerHTML=rows.length?`<ul class="home-ending-list">${rows.map(r=>`<li><strong>${esc(r.Title||r.brand||r.sapcode||'Record #'+r.id)}</strong><time datetime="${esc(r.enddate)}">${day(r.enddate)}</time></li>`).join('')}</ul>`:'<p class="home-placeholder">No active BI Insights campaigns have a final report outstanding in this period.</p>';
 }
 function home_renderCampaigns(){
   const target=document.getElementById('home_pending');
@@ -1298,40 +1503,26 @@ function home_renderCampaigns(){
     </div>`;
   }).join('');
 }
-let home_panelSyncFrame=0;
-function home_syncCompliancePanelHeights(){
-  cancelAnimationFrame(home_panelSyncFrame);
-  home_panelSyncFrame=requestAnimationFrame(()=>{
-    const agencyList=document.getElementById('home_country');
-    const sectorList=document.getElementById('home_sector');
-    const agencyPanel=agencyList?.closest('.home-panel');
-    const sectorPanel=sectorList?.closest('.home-panel');
-    if(!agencyList||!sectorList||!agencyPanel||!sectorPanel||!agencyPanel.offsetParent)return;
-    agencyPanel.style.height='auto';
-    sectorPanel.style.height='auto';
-    const headerHeight=agencyPanel.querySelector('.home-panel-head')?.getBoundingClientRect().height||0;
-    const panelHeight=Math.ceil(headerHeight+agencyList.scrollHeight+2);
-    agencyPanel.style.height=`${panelHeight}px`;
-    sectorPanel.style.height=`${panelHeight}px`;
-  });
-}
-window.addEventListener('resize',()=>{if(view==='home')home_syncCompliancePanelHeights();});
 function home_render(){
-  const status=document.getElementById('home_status');
-  if(status){
-    status.textContent=home_loading?'Loading active BI Insights campaigns…':home_error?home_error:home_complianceLoading?`${home_campaigns.length} active BI Insights · calculating compliance…`:`${home_campaigns.length} active BI Insights today`;
-    status.style.color=home_error?'var(--red)':'var(--g500)';
-  }
+  const today=homeToday(),date=document.getElementById('home-today');
+  date.dateTime=today;
+  date.textContent=new Date(today+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const overall=home_compliance(home_campaigns);
   const compliant=home_campaigns.filter(record=>Number(record.reporting_compliance_pct)>=75).length;
   const attention=home_campaigns.filter(record=>!Number.isFinite(record.reporting_compliance_pct)||Number(record.reporting_compliance_pct)<75).length;
-  const kpis=document.getElementById('home_kpis');
-  if(kpis)kpis.innerHTML=[
-    {value:home_campaigns.length,label:'Active BI Insights',color:'var(--blue)'},
-    {value:overall.pct+'%',label:'Average compliance',color:home_complianceColor(overall.pct)},
-    {value:compliant,label:'Compliant (75%+)',color:'var(--green)'},
-    {value:attention,label:'Needs attention',color:'var(--red)'},
-  ].map(kpi=>`<div class="home-kpi"><div class="home-kpi-value" style="color:${kpi.color};">${kpi.value}</div><div class="home-kpi-label">${kpi.label}</div></div>`).join('');
+  const sent=home_campaigns.filter(r=>r.first_report_date||r.email_sent_date).length;
+  const ready=home_campaigns.filter(r=>r.validated_date&&!r.first_report_date&&!r.email_sent_date).length;
+  const total=home_campaigns.length;
+  const unavailable=home_loading||!!home_error;
+  const waiting=unavailable||home_complianceLoading;
+  document.getElementById('home_kpis').innerHTML=[
+    {label:'Active BI Insights',value:total,detail:'Current campaigns'},
+    {label:'Average compliance',value:overall.eligible?overall.pct+'%':'—',detail:`${overall.reported} of ${overall.eligible} shifts`,waiting,color:home_complianceColor(overall.pct)},
+    {label:'Compliant (75%+)',value:compliant,detail:'Active campaigns',waiting},
+    {label:'Needs attention',value:attention,detail:'Below 75% or unrated',waiting,color:attention?'var(--red)':''},
+    {label:'First report sent',value:total?Math.round(100*sent/total)+'%':'—',detail:`${sent} of ${total} sent · ${total-sent} awaiting`},
+    {label:'Ready to send',value:ready,detail:'Validated, awaiting send',labelClass:'tracker-ready'}
+  ].map(k=>`<div class="home-kpi"><div class="home-kpi-label ${k.labelClass||''}">${k.label}</div><strong class="home-kpi-value" style="color:${!unavailable&&!k.waiting&&k.color?k.color:'var(--g900)'}">${unavailable||k.waiting?'—':k.value}</strong><small>${unavailable||k.waiting?(home_error?'Unavailable':'Loading…'):k.detail}</small></div>`).join('');
   const agencyIdByName=new Map(allCo.map(company=>[String(company.name||''),Number(company.id)]));
   const agencyGroups=home_groupCompliance(home_campaigns,home_agencyNames).sort((a,b)=>
     (agencyIdByName.get(a.name)??Number.MAX_SAFE_INTEGER)-(agencyIdByName.get(b.name)??Number.MAX_SAFE_INTEGER)
@@ -1343,18 +1534,23 @@ function home_render(){
   if(sectorContext)sectorContext.textContent=home_agencyFilter||'All agencies';
   home_renderCompliance('home_country',agencyGroups,true);
   home_renderCompliance('home_sector',home_groupCompliance(sectorRows,shortSectors));
-  home_syncCompliancePanelHeights();
+  home_renderEnding();
   const note=document.getElementById('home_compliance_note');
-  if(note){const [year,month,day]=complianceYesterday().split('-');note.textContent=`Home compliance includes BI Insights records only and is calculated through yesterday (${day}/${month}/${year}). Today and future shifts are excluded.`;}
+  if(note){const [year,month,day]=complianceYesterday().split('-');note.textContent=home_error?'Dashboard data unavailable: '+home_error:`BI Insights compliance through ${day}/${month}/${year}. Today’s shifts are excluded.`;}
 }
 
 function setView(v){
   if(v==='all')v='pending';
   document.getElementById('app-menu').close();
-  document.getElementById('mobile-title').textContent=document.getElementById('hdr-tab-'+v).textContent;
+  document.getElementById('mobile-title').textContent=v==='home'?'Home dashboard':document.getElementById('hdr-tab-'+v).textContent.trim();
+  document.getElementById('home-today').hidden=v!=='home';
   const pageChanged=v!==view;
   view=v;
-  ['home','pending','closing','rc','admin'].forEach(key=>document.getElementById('hdr-tab-'+key).classList.toggle('active',v===key));
+  for(const tab of document.querySelectorAll('[id^="hdr-tab-"]')){
+    const active=tab.id==='hdr-tab-'+v;
+    tab.classList.toggle('active',active);
+    if(active)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
+  }
   const isAdmin=v==='admin';
   document.getElementById('admin-page').style.display=isAdmin?'block':'none';
   const isHome=v==='home';
@@ -3811,17 +4007,18 @@ function rc_render(){
 }
 
 const phoneLayout=matchMedia('(max-width: 700px)');
-function syncPhoneLayout(){
+const compactNav=matchMedia('(max-width:1099px)');
+function syncTrackerNavigation(){
   const menu=document.getElementById('app-menu');
-  const header=document.querySelector('.header');
-  const mobile=phoneLayout.matches;
-  menu.close();
-  for(const tab of document.querySelectorAll('[id^="hdr-tab-"]')){
-    if(mobile)menu.querySelector('nav').append(tab);
-    else header.insertBefore(tab,header.querySelector('.header-right'));
-  }
-  document.getElementById(mobile?'phone-sync':'rc_subline').append(document.getElementById('rc_sync_badge'));
+  if(menu.open)menu.close();
+  const nav=compactNav.matches?menu.querySelector('nav'):document.getElementById('tracker-nav');
+  nav.append(...document.querySelectorAll('[id^="hdr-tab-"]'));
 }
+function syncPhoneLayout(){
+  document.getElementById(phoneLayout.matches?'phone-sync':'rc_subline').append(document.getElementById('rc_sync_badge'));
+}
+compactNav.addEventListener('change',syncTrackerNavigation);
+syncTrackerNavigation();
 function togglePhoneFilters(open){
   const toolbar=document.querySelector('.rc-toolbar');
   const expanded=open??!toolbar.classList.contains('filters-open');
