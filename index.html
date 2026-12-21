@@ -546,7 +546,7 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
 .home-ending-panel>.tracker-link{align-self:flex-start;margin:4px 13px 8px;padding:4px 0;font-size:12px;font-weight:600}
 @media(max-width:700px){
  .home-reporting-shortcut{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:8px;background:var(--blue);color:white;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
- .oc-head:not(.workflow-expanded)>#oc-period.oc-filter:has(option[value="week"]:checked){display:block;grid-column:1/-1}
+ .oc-head:not(.workflow-expanded)>#oc-period.oc-filter{display:block;grid-column:1/-1}
 }
 #home-chart-toggle{display:none}
 @media(min-width:701px) and (max-width:899px){
@@ -631,7 +631,7 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
       </section>
       <section class="home-panel home-queue-panel">
         <div class="home-panel-head"><h2>Agency workload</h2></div>
-        <div class="home-panel-content"><table class="home-queue"><thead><tr><th scope="col">Agency</th><th scope="col"><button onclick="setView('pending')">Under review</button></th><th scope="col"><button onclick="setView('closing')">Closing check</button></th></tr></thead><tbody id="home_queue"></tbody></table></div>
+        <div class="home-panel-content"><table class="home-queue"><thead><tr><th scope="col">Agency</th><th scope="col"><button onclick="setView('pending')">Under review</button></th><th scope="col"><button onclick="setView('closing','all')">All pending closures</button></th></tr></thead><tbody id="home_queue"></tbody></table></div>
       </section>
     </div>
     <div id="home_compliance_note" class="home-compliance-note">Home compliance includes BI Insights records only and is calculated through yesterday. Today and future shifts are excluded.</div>
@@ -703,7 +703,7 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
   <div id="closing-page" style="display:none;flex:1;min-height:0;">
     <div class="oc-shell">
       <div class="oc-head">
-        <select class="oc-filter" id="oc-period" onchange="oc_filtersChanged()" aria-label="BI Insights closing period"><option value="all">BI Insights · All pending</option><option value="week">BI Insights · Next 7 days</option></select>
+        <select class="oc-filter" id="oc-period" onchange="oc_filtersChanged()" aria-label="BI Insights closing period"><option value="week" selected>Next 7 days · BI Insights</option><option value="all">All pending · BI Insights</option></select>
         <select class="oc-filter" id="oc-filter-sap" onchange="oc_render()"><option value="">All SAP codes</option></select>
         <select class="oc-filter" id="oc-filter-client" onchange="oc_render()"><option value="">All clients</option></select>
         <select class="oc-filter" id="oc-filter-agency" onchange="oc_render()"><option value="">All agencies</option></select>
@@ -1527,7 +1527,7 @@ function home_render(){
   }
 }
 
-function setView(v,closingPeriod='all'){
+function setView(v,closingPeriod='week'){
   if(v==='all')v='pending';
   document.getElementById('app-menu').close();
   document.getElementById('mobile-title').textContent=v==='home'?'Home dashboard':document.getElementById('hdr-tab-'+v).textContent.trim();
@@ -1546,7 +1546,7 @@ function setView(v,closingPeriod='all'){
   const isClosing=v==='closing';
   if(isClosing){
     document.getElementById('oc-period').value=closingPeriod;
-    if(closingPeriod==='week')oc_clearSelections();
+    oc_clearSelections();
     if(oc_hasRows){oc_populateFilters();oc_render();}
   }
   document.getElementById('home-page').style.display=isHome?'flex':'none';
@@ -2222,7 +2222,7 @@ function oc_clearSelections(){
 }
 function oc_resetFilters(){
   oc_clearSelections();
-  document.getElementById('oc-period').value='all';
+  document.getElementById('oc-period').value='week';
   oc_populateFilters();oc_render();
 }
 function oc_select(id){oc_selectedId=id;oc_render();}
