@@ -230,26 +230,9 @@ body{font-family:'Inter',sans-serif;font-size:13px;color:var(--g900);background:
 
 /* ── Home dashboard ── */
 .home-page{position:relative;display:flex;flex:1;min-height:0;overflow-y:auto;padding:10px 16px 14px;flex-direction:column;gap:9px;}
-.home-travel-loader{position:absolute;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.62);backdrop-filter:blur(2px);color:#fff;opacity:1;transition:opacity .28s ease;}
-.home-travel-loader.leaving{opacity:0;pointer-events:none;}
-.home-travel-loader[hidden]{display:none;}
-.home-travel-loader-inner{text-align:center;transform:translateY(-8px);}
-.home-travel-orbit{position:relative;width:142px;height:142px;margin:0 auto 9px;border:1px solid rgba(255,255,255,.48);border-radius:50%;display:grid;place-items:center;}
-.home-travel-orbit::before{content:'';position:absolute;inset:17px;border:1px solid rgba(255,255,255,.18);border-radius:50%;}
-.home-travel-logo-disc{width:82px;height:82px;border-radius:50%;background:rgba(255,255,255,.97);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.24);}
 .home-travel-logo{position:relative;width:54px;height:54px;}
 .home-travel-logo-main{position:absolute;left:0;bottom:0;width:44px;height:44px;border-radius:50%;background:#d00062;clip-path:polygon(0 0,52% 0,52% 48%,100% 48%,100% 100%,0 100%);}
 .home-travel-logo-piece{position:absolute;right:0;top:0;width:25px;height:25px;border-radius:0 100% 0 0;background:#d00062;}
-.home-travel-plane-track{position:absolute;inset:0;animation:homePlaneOrbit 1.9s linear infinite;}
-.home-travel-plane{position:absolute;left:50%;top:-13px;width:28px;height:28px;transform:translateX(-50%) rotate(45deg);display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3);font-size:16px;line-height:1;}
-.home-travel-title{font-size:12.5px;font-weight:700;}
-.home-travel-copy{margin-top:4px;font-size:10.5px;color:rgba(255,255,255,.78);}
-.home-travel-dots{display:inline-flex;gap:3px;margin-left:3px;vertical-align:middle;}
-.home-travel-dots i{display:block;width:3px;height:3px;border-radius:50%;background:currentColor;animation:homeTravelDot 1.1s ease-in-out infinite;}
-.home-travel-dots i:nth-child(2){animation-delay:.16s}.home-travel-dots i:nth-child(3){animation-delay:.32s}
-@keyframes homePlaneOrbit{to{transform:rotate(360deg)}}
-@keyframes homeTravelDot{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.home-travel-plane-track,.home-travel-dots i{animation:none}.home-travel-loader{transition:none}}
 .home-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--g200);border-radius:8px;padding:8px 12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .home-top h2{font-size:15px;margin-right:auto;}
 .home-date-label{font-size:12px;font-weight:600;color:var(--g600);}
@@ -433,7 +416,7 @@ button.home-compliance-row:focus-visible{outline:2px solid var(--blue);outline-o
 .drawer-brand{margin-top:auto;padding:22px 0 4px;display:grid;justify-items:center;gap:7px;text-align:center}.drawer-brand small{color:var(--g600)}
 .home-page>.home-grid,.home-page>.home-bottom,.home-page>.home-compliance-note,.home-page>.home-kpis{flex-shrink:0}
 @media(max-width:700px){
-.home-page>div:not(.home-travel-loader){flex-shrink:0}
+.home-page>div{flex-shrink:0}
 #closing-page .oc-body{display:block;padding:8px;min-height:0;overflow:auto}
 #closing-page #oc-detail,#closing-page .oc-history{display:none}
 #closing-page .oc-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
@@ -619,16 +602,6 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
 
 <div class="page">
   <div id="home-page" class="home-page">
-    <div id="home_travel_loader" class="home-travel-loader" role="status" aria-live="polite" aria-label="Loading active campaigns and compliance">
-      <div class="home-travel-loader-inner">
-        <div class="home-travel-orbit" aria-hidden="true">
-          <div class="home-travel-logo-disc"><div class="home-travel-logo"><span class="home-travel-logo-main"></span><span class="home-travel-logo-piece"></span></div></div>
-          <div class="home-travel-plane-track"><span class="home-travel-plane">✈</span></div>
-        </div>
-        <div class="home-travel-title">Loading campaigns and compliance<span class="home-travel-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="home-travel-copy">Preparing the Operations overview</div>
-      </div>
-    </div>
     <div id="home_kpis" class="home-kpis"></div>
     <button type="button" id="home-chart-toggle" aria-controls="home_visuals" aria-expanded="false" onclick="home_toggleCharts(this)">Show charts</button>
     <div class="home-visuals" id="home_visuals">
@@ -1043,14 +1016,17 @@ function operationsLoadNotice(message,type='warning'){
   const home=document.getElementById('home-page');
   if(home)home.prepend(notice);else document.body.prepend(notice);
 }
-async function loadData(){
-  if(view==='home')home_setTravelLoader(true);
-  showLoad(true);
+let trackerReferencesReady=false,trackerStartupRequest=null;
+function loadData(){
+  if(!trackerStartupRequest)trackerStartupRequest=loadTrackerReferences().finally(()=>{trackerStartupRequest=null;});
+  return trackerStartupRequest;
+}
+async function loadTrackerReferences(){
+  if(!trackerReferencesReady){home_loading=true;home_error='';home_render();}
   operationsStartupWarnings=[];
   operationsLoadNotice('');
   try{
-    const activeDate=homeToday();
-    const [co,cl,br,st,sec,recs,ops,rtypes,activeRows]=await Promise.all([
+    const [co,cl,br,st,sec,recs,ops,rtypes]=await Promise.all([
       operationsStartupGet('Companies',()=>sbGet('GI_company?select=id,name&active=eq.true&order=id.asc')),
       operationsStartupGet('Clients',()=>sbGetAll('GI_clients?select=id,client,active&order=client')),
       operationsStartupGet('Brands',()=>sbGetAll('GI_brands?select=id,brand,client_giid,visible&order=brand')),
@@ -1059,52 +1035,30 @@ async function loadData(){
       operationsStartupGet('Insights Tracking records',()=>sbGet('InsightsTracking?select=*&under_review_date=not.is.null&order=under_review_date.desc'),{required:true}),
       operationsStartupGet('Operations contacts',()=>sbGet('Contacts_Operations?select=id,firstname,lastname,email,company,jobtitle&order=lastname')),
       operationsStartupGet('Report types',()=>sbGet('report_types?select=id,type,visible&visible=eq.true&order=type')),
-      operationsStartupGet('Active campaigns',()=>sbGetAll(`InsightsTracking?select=*&startdate=not.is.null&startdate=lte.${activeDate}&enddate=gte.${activeDate}&order=enddate.asc`)),
     ]);
     allCo=co||[]; allCl=cl||[]; allBr=br||[]; allSt=st||[]; allSectors=sec||[]; allOps=ops||[]; allRT=orderedVisibleReportTypes(rtypes); allRec=recs||[]; selMap={};
-    const activeRecords=activeRows||[];
-    const activeHomeRecords=activeRecords.filter(record=>!record.cancelled_date&&!record.not_sent_date&&!rcIsNoReporting(record)&&!rcIsStandby(record,activeRecords)&&homeIsBiInsights(record));
-    const pendingRecords=allRec.filter(record=>!record.validated_date);
-    const autoConfirmIds=new Set(pendingRecords.map(record=>String(record.id)));
-    const complianceTargetsById=new Map();
-    activeHomeRecords.forEach(record=>{
-      const key=String(record.id??`${record.sapcode||''}|${record.startdate||''}|${record.enddate||''}`);
-      complianceTargetsById.set(key,{...(complianceTargetsById.get(key)||{}),...record});
-    });
-    const complianceTargets=[...complianceTargetsById.values()];
-    await applyReportingCompliance(complianceTargets,{autoConfirm:true,autoConfirmIds,asOfDate:complianceYesterday()});
-    const complianceResults=new Map(complianceTargets.map(record=>[String(record.id),record]));
-    const complianceFields=['reporting_compliance_total','reporting_compliance_reported','reporting_compliance_absent','reporting_compliance_backup','reporting_compliance_pct','reporting_compliant'];
-    [...allRec,...activeRecords].forEach(record=>{
-      const result=complianceResults.get(String(record.id));
-      if(result)complianceFields.forEach(field=>{record[field]=result[field];});
-    });
-    workflowComplianceReady=pendingRecords.every(record=>Number.isFinite(record.reporting_compliance_pct));
-
+    trackerReferencesReady=true;
+    workflowComplianceReady=false;
+    home_closingLoadedAt=0;
     main_filterOptions={}; main_filterState={}; main_filterMode={};
 
     const mco=document.getElementById('m-co');
     mco.innerHTML='<option value="">— Select company —</option>'+allCo.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
 
     if(view==='home'){
-      await home_initIfNeeded(true,activeRecords,true);
-    }else if(view==='rc'){
-      rc_load();
-    }else if(view==='closing'){
-      oc_load();
+      home_initIfNeeded(true);
     }else{
-      applyFilter();
+      home_loadCampaigns(true);
+      if(view==='rc')rc_initIfNeeded(true);
+      else if(view==='closing')oc_initIfNeeded();
+      else if(view!=='admin')applyFilter();
     }
-    queueWorkflowCompliance();
     if(operationsStartupWarnings.length)operationsLoadNotice(`Some reference lists could not be refreshed. Core reporting records remain available. ${operationsStartupWarnings.join(' | ')}`);
   }catch(e){
     const message='Load failed — '+operationsReadableError(e);
+    if(!trackerReferencesReady){home_loading=false;home_error=operationsReadableError(e);home_render();}
     operationsLoadNotice(message,'error');
     toast(message,'error');
-  }
-  finally{
-    showLoad(false);
-    if(view==='home'&&!home_loading&&!home_complianceLoading)home_setTravelLoader(false);
   }
 }
 
@@ -1265,8 +1219,8 @@ let home_agencyFilter='';
 let home_campaigns=[];
 let home_closingRows=[];
 let home_closingError='';
-let home_initialized=false;
-let home_loaderHideTimer=null;
+let home_campaignRequest=null,home_closingRequest=null;
+let home_closingLoading=true,home_closingLoadedAt=0,home_complianceFailed=false;
 let home_loadedAt=0;
 const HOME_CACHE_MS=2*60*1000;
 let workflowComplianceReady=false;
@@ -1275,7 +1229,7 @@ let workflowComplianceTimer=null;
 const homeToday=()=>new Date().toISOString().slice(0,10);
 const homeIsBiInsights=record=>shortReportTypes(record).some(type=>String(type||'').trim().toLowerCase()==='bi insights');
 async function ensureWorkflowCompliance(){
-  if(workflowComplianceReady)return;
+  if(!trackerReferencesReady||home_loading||home_complianceLoading||workflowComplianceReady)return;
   if(workflowCompliancePromise)return workflowCompliancePromise;
   const targets=allRec.filter(record=>!record.validated_date&&!Number.isFinite(record.reporting_compliance_pct));
   if(!targets.length){workflowComplianceReady=true;return;}
@@ -1356,41 +1310,63 @@ function home_toggleCharts(button){
   button.setAttribute('aria-expanded',String(expanded));
   button.textContent=expanded?'Hide charts':'Show charts';
 }
-function home_setTravelLoader(isLoading){
-  const loader=document.getElementById('home_travel_loader');
-  const page=document.getElementById('home-page');
-  if(!loader)return;
-  clearTimeout(home_loaderHideTimer);
-  if(isLoading){
-    loader.hidden=false;
-    loader.classList.remove('leaving');
-    page?.setAttribute('aria-busy','true');
-    return;
-  }
-  loader.classList.add('leaving');
-  page?.setAttribute('aria-busy','false');
-  home_loaderHideTimer=setTimeout(()=>{loader.hidden=true;},300);
-}
-async function home_initIfNeeded(forceReload=false,prefetchedRows=null,complianceReady=false){
+function home_initIfNeeded(force=false){
+  if(!trackerReferencesReady)return;
   home_loadVolume();
-  const cacheFresh=home_initialized&&home_loadedAt&&(Date.now()-home_loadedAt)<HOME_CACHE_MS;
-  if(cacheFresh&&!forceReload){home_render();return;}
-  home_setTravelLoader(true);
-  home_initialized=true;home_loading=true;home_complianceLoading=false;home_error='';home_closingError='';home_closingRows=[];home_render();
-  try{
-    const today=homeToday();
-    const closingPromise=sbGetAll(`InsightsTracking?select=id,company_ids,report_type_ids,enddate,cancelled_date,not_sent_date,final_delivered_report,first_report_date,email_sent_date&enddate=gte.${ocPlusDays(-19)}&enddate=lte.${ocPlusDays(5)}&final_delivered_report=is.null&order=enddate.desc`)
-      .then(rows=>{home_closingRows=rows.filter(ocIsClosingCandidate);},error=>{home_closingError=operationsReadableError(error);});
-    const rows=Array.isArray(prefetchedRows)?prefetchedRows:await sbGetAll(`InsightsTracking?select=*&startdate=not.is.null&startdate=lte.${today}&enddate=gte.${today}&order=enddate.asc`);
-    home_campaigns=rows.filter(record=>!record.cancelled_date&&!record.not_sent_date&&!rcIsNoReporting(record)&&!rcIsStandby(record,rows)&&homeIsBiInsights(record));
-    await closingPromise;
-    home_loading=false;home_complianceLoading=!complianceReady;home_render();
-    if(!complianceReady)await applyReportingCompliance(home_campaigns,{asOfDate:complianceYesterday()});
-  }catch(error){home_campaigns=[];home_error=operationsReadableError(error);}
-  finally{
+  home_loadClosingCounts(force);
+  return home_loadCampaigns(force);
+}
+function home_loadClosingCounts(force){
+  if(home_closingRequest||(!force&&Date.now()-home_closingLoadedAt<HOME_CACHE_MS))return;
+  home_closingLoading=true;home_closingError='';
+  home_renderAgencyCounts();
+  home_closingRequest=sbGetAll(`InsightsTracking?select=id,company_ids,report_type_ids,enddate,cancelled_date,not_sent_date,final_delivered_report,first_report_date,email_sent_date&enddate=gte.${ocPlusDays(-19)}&enddate=lte.${ocPlusDays(5)}&final_delivered_report=is.null&order=enddate.desc`)
+    .then(rows=>{
+      home_closingRows=rows.filter(ocIsClosingCandidate);
+      home_closingLoadedAt=Date.now();
+    }).catch(error=>{home_closingError=operationsReadableError(error);})
+    .finally(()=>{home_closingLoading=false;home_closingRequest=null;home_renderAgencyCounts();});
+}
+function home_loadCampaigns(force){
+  if(home_campaignRequest)return home_campaignRequest;
+  if(!force&&Date.now()-home_loadedAt<HOME_CACHE_MS){home_render();return;}
+  home_loading=true;home_complianceLoading=false;home_complianceFailed=false;home_error='';
+  home_render();
+  home_campaignRequest=home_refreshCampaigns(force===true).finally(()=>{
+    home_campaignRequest=null;
     home_loading=false;home_complianceLoading=false;
-    if(!home_error)home_loadedAt=Date.now();
-    home_render();home_setTravelLoader(false);
+    home_render();
+    if(view==='pending'||view==='all')applyFilter();
+    queueWorkflowCompliance();
+  });
+  return home_campaignRequest;
+}
+async function home_refreshCampaigns(autoConfirm){
+  try{
+    if(!allRT.length)throw new Error('Report types unavailable.');
+    const today=homeToday();
+    const rows=await sbGetAll(`InsightsTracking?select=*&startdate=not.is.null&startdate=lte.${today}&enddate=gte.${today}&order=enddate.asc`);
+    home_campaigns=rows.filter(record=>!record.cancelled_date&&!record.not_sent_date&&!rcIsNoReporting(record)&&!rcIsStandby(record,rows)&&homeIsBiInsights(record));
+    home_loading=false;
+    home_complianceLoading=home_campaigns.length>0;
+    home_render();
+    const pending=allRec.filter(record=>!record.validated_date);
+    const autoConfirmIds=new Set(pending.map(record=>String(record.id)));
+    await applyReportingCompliance(home_campaigns,{autoConfirm,autoConfirmIds,asOfDate:complianceYesterday()});
+    const results=new Map(home_campaigns.map(record=>[String(record.id),record]));
+    const fields=['reporting_compliance_total','reporting_compliance_reported','reporting_compliance_absent','reporting_compliance_backup','reporting_compliance_pct'];
+    for(const record of allRec){
+      const result=results.get(String(record.id));
+      if(!result)continue;
+      for(const field of fields)record[field]=result[field];
+      if(result.reporting_compliant)record.reporting_compliant=true;
+    }
+    workflowComplianceReady=pending.every(record=>Number.isFinite(record.reporting_compliance_pct));
+    home_complianceFailed=home_campaigns.length>0&&home_campaigns.every(record=>!Number.isFinite(record.reporting_compliance_pct));
+    if(!home_complianceFailed)home_loadedAt=Date.now();
+  }catch(error){
+    if(home_loading){home_error=operationsReadableError(error);home_campaigns=[];}
+    else home_complianceFailed=true;
   }
 }
 function home_compliance(records){
@@ -1416,6 +1392,8 @@ function home_groupCompliance(rows,valuesFor){
 function home_renderCompliance(targetId,groups,selectable=false){
   const target=document.getElementById(targetId);
   if(!target)return;
+  const status=home_loading?'Loading campaigns…':home_error||home_complianceFailed?'Compliance unavailable.':home_complianceLoading?'Calculating compliance…':'';
+  if(status){target.innerHTML='<p class="home-placeholder">'+status+'</p>';return;}
   if(!groups.length){
     target.innerHTML='<div class="empty" style="padding:28px 16px;">No compliance data for this period.</div>';
     return;
@@ -1442,8 +1420,8 @@ function home_agencyNames(record){
 }
 function home_renderAgencyCounts(){
   const target=document.getElementById('home_queue');
-  if(home_loading||home_error){
-    target.innerHTML=`<tr><td colspan="3" class="home-placeholder">${home_loading?'Loading agency counts…':'Agency counts unavailable.'}</td></tr>`;
+  if(!trackerReferencesReady){
+    target.innerHTML=`<tr><td colspan="3" class="home-placeholder">${home_error?'Agency counts unavailable.':'Loading agency counts…'}</td></tr>`;
     return;
   }
   const agencies=allCo.filter(company=>company.name).slice().sort((a,b)=>Number(a.id)-Number(b.id));
@@ -1456,7 +1434,7 @@ function home_renderAgencyCounts(){
   }
   count(allRec.filter(record=>!record.validated_date&&!record.first_report_date),'review');
   count(home_closingRows,'closing');
-  target.innerHTML=[...counts].map(([name,n])=>`<tr><th scope="row">${esc(name)}</th><td>${n.review}</td><td>${home_closingError?'—':n.closing}</td></tr>`).join('')||'<tr><td colspan="3">No agencies in this period.</td></tr>';
+  target.innerHTML=[...counts].map(([name,n])=>`<tr><th scope="row">${esc(name)}</th><td>${n.review}</td><td>${home_closingLoading?'…':home_closingError?'—':n.closing}</td></tr>`).join('')||'<tr><td colspan="3">No agencies in this period.</td></tr>';
   if(home_closingError)target.insertAdjacentHTML('beforeend','<tr><td colspan="3" class="home-placeholder">Closing counts unavailable.</td></tr>');
 }
 function home_renderEnding(){
@@ -1514,7 +1492,7 @@ function home_render(){
   const ready=home_campaigns.filter(r=>r.validated_date&&!r.first_report_date&&!r.email_sent_date).length;
   const total=home_campaigns.length;
   const unavailable=home_loading||!!home_error;
-  const waiting=unavailable||home_complianceLoading;
+  const waiting=unavailable||home_complianceLoading||home_complianceFailed;
   document.getElementById('home_kpis').innerHTML=[
     {label:'Active BI Insights',value:total,detail:'Current campaigns'},
     {label:'Average compliance',value:overall.eligible?overall.pct+'%':'—',detail:`${overall.reported} of ${overall.eligible} shifts`,waiting,color:home_complianceColor(overall.pct)},
@@ -1522,7 +1500,7 @@ function home_render(){
     {label:'Needs attention',value:attention,detail:'Below 75% or unrated',waiting,color:attention?'var(--red)':''},
     {label:'First report sent',value:total?Math.round(100*sent/total)+'%':'—',detail:`${sent} of ${total} sent · ${total-sent} awaiting`},
     {label:'Ready to send',value:ready,detail:'Validated, awaiting send',labelClass:'tracker-ready'}
-  ].map(k=>`<div class="home-kpi"><div class="home-kpi-label ${k.labelClass||''}">${k.label}</div><strong class="home-kpi-value" style="color:${!unavailable&&!k.waiting&&k.color?k.color:'var(--g900)'}">${unavailable||k.waiting?'—':k.value}</strong><small>${unavailable||k.waiting?(home_error?'Unavailable':'Loading…'):k.detail}</small></div>`).join('');
+  ].map(k=>`<div class="home-kpi"><div class="home-kpi-label ${k.labelClass||''}">${k.label}</div><strong class="home-kpi-value" style="color:${!unavailable&&!k.waiting&&k.color?k.color:'var(--g900)'}">${unavailable||k.waiting?'—':k.value}</strong><small>${unavailable||k.waiting?(home_error||home_complianceFailed?'Unavailable':home_loading?'Loading…':'Calculating…'):k.detail}</small></div>`).join('');
   const agencyIdByName=new Map(allCo.map(company=>[String(company.name||''),Number(company.id)]));
   const agencyGroups=home_groupCompliance(home_campaigns,home_agencyNames).sort((a,b)=>
     (agencyIdByName.get(a.name)??Number.MAX_SAFE_INTEGER)-(agencyIdByName.get(b.name)??Number.MAX_SAFE_INTEGER)
@@ -1536,7 +1514,12 @@ function home_render(){
   home_renderCompliance('home_sector',home_groupCompliance(sectorRows,shortSectors));
   home_renderEnding();
   const note=document.getElementById('home_compliance_note');
-  if(note){const [year,month,day]=complianceYesterday().split('-');note.textContent=home_error?'Dashboard data unavailable: '+home_error:`BI Insights compliance through ${day}/${month}/${year}. Today’s shifts are excluded.`;}
+  if(note){const [year,month,day]=complianceYesterday().split('-');note.textContent=home_error?'Dashboard data unavailable: '+home_error:`BI Insights compliance through ${day}/${month}/${year}. Today’s shifts are excluded.`;
+    if(trackerReferencesReady&&(home_error||home_complianceFailed)){
+      const retry=document.createElement('button');retry.type='button';retry.className='tracker-link';retry.textContent='Retry';
+      retry.onclick=()=>allRT.length?home_loadCampaigns(true):loadData();note.append(' ',retry);
+    }
+  }
 }
 
 function setView(v){
@@ -1563,6 +1546,7 @@ function setView(v){
   document.getElementById('body').style.display=!isHome&&!isReporting&&!isClosing&&!isAdmin?'flex':'none';
   document.getElementById('stats-bar').style.display='none';
   if(isAdmin){adminOpen();return;}
+  if(!trackerReferencesReady)return;
   if(isHome){home_initIfNeeded(false);return;}
   if(isReporting){if(pageChanged){rc_defaultReportTypePending=true;const picker=document.getElementById('rc_record_report_type');if(picker)picker.value='';}rc_initIfNeeded(pageChanged);return;}
   if(isClosing){oc_initIfNeeded();return;}
@@ -2119,7 +2103,7 @@ function oc_initIfNeeded(){return oc_load();}
 let oc_loadPromise=null,oc_hasRows=false,oc_calculating=false,oc_historyMessage='';
 let oc_lastFocusRefresh=0;
 function oc_refreshOnFocus(){
-  if(view!=='closing'||document.hidden)return;
+  if(!trackerReferencesReady||view!=='closing'||document.hidden)return;
   const now=Date.now();
   if(now-oc_lastFocusRefresh<1000)return;
   oc_lastFocusRefresh=now;
