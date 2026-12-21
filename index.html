@@ -906,14 +906,12 @@ async function rcLoadClubAvoltaSubmissions(from,to,signal){
   );
 }
 
-async function applyReportingCompliance(records,{autoConfirm=false,autoConfirmIds=null,asOfDate=''}={}){
+async function applyReportingCompliance(records){
   const targets=records.filter(record=>record.startdate&&record.enddate);
   if(!targets.length)return;
   const from=targets.map(record=>record.startdate).sort()[0];
   const latestEnd=targets.map(record=>record.enddate).sort().reverse()[0];
-  const yesterday=complianceYesterday();
-  const requestedCutoff=asOfDate||yesterday;
-  const cutoff=requestedCutoff<yesterday?requestedCutoff:yesterday;
+  const cutoff=complianceYesterday();
   const to=cutoff<latestEnd?cutoff:latestEnd;
   if(from>to){
     targets.forEach(record=>{record.reporting_compliance_total=0;record.reporting_compliance_reported=0;record.reporting_compliance_absent=0;record.reporting_compliance_backup=0;record.reporting_compliance_pct=0;});
@@ -943,7 +941,6 @@ async function applyReportingCompliance(records,{autoConfirm=false,autoConfirmId
     });
     const clubAvoltaIndex=rcBuildClubAvoltaSubmissionIndex(clubAvoltaRows);
     const clubAvoltaAvailable=Array.isArray(clubAvoltaRows);
-    const updates=[];
     targets.forEach(record=>{
       const schedules=byRecord.get(String(record.id))||[];
       const isBISpecial=rcTrackingIds(record.report_type_ids).includes(RC_BI_SPECIAL_REPORT_TYPE_ID);
@@ -975,12 +972,7 @@ async function applyReportingCompliance(records,{autoConfirm=false,autoConfirmId
       record.reporting_compliance_absent=absent;
       record.reporting_compliance_backup=backup;
       record.reporting_compliance_pct=eligible.length?Math.round(reported/eligible.length*100):0;
-      const mayAutoConfirm=!autoConfirmIds||autoConfirmIds.has(String(record.id));
-      if(autoConfirm&&mayAutoConfirm&&record.reporting_compliance_pct>=75&&!record.reporting_compliant){
-        updates.push(sbPatch('InsightsTracking',record.id,{reporting_compliant:true}).then(()=>{record.reporting_compliant=true;oc_schemaReady=true;}).catch(()=>{}));
-      }
     });
-    await Promise.all(updates);
   }catch(error){
     targets.forEach(record=>{record.reporting_compliance_pct=null;record.reporting_compliance_total=null;record.reporting_compliance_reported=null;record.reporting_compliance_absent=null;record.reporting_compliance_backup=null;});
   }
@@ -1241,9 +1233,8 @@ async function ensureWorkflowCompliance(){
   if(workflowCompliancePromise)return workflowCompliancePromise;
   const targets=allRec.filter(record=>!record.validated_date&&!Number.isFinite(record.reporting_compliance_pct));
   if(!targets.length){workflowComplianceReady=true;return;}
-  const autoConfirmIds=new Set(targets.map(record=>String(record.id)));
   workflowCompliancePromise=(async()=>{
-    await applyReportingCompliance(targets,{autoConfirm:true,autoConfirmIds,asOfDate:complianceYesterday()});
+    await applyReportingCompliance(targets);
     workflowComplianceReady=targets.every(record=>Number.isFinite(record.reporting_compliance_pct));
     if(view==='pending'||view==='all')applyFilter();
   })().catch(error=>console.error('Background workflow compliance failed',error)).finally(()=>{workflowCompliancePromise=null;});
@@ -1340,7 +1331,7 @@ function home_loadCampaigns(force){
   if(!force&&Date.now()-home_loadedAt<HOME_CACHE_MS){home_render();return;}
   home_loading=true;home_complianceLoading=false;home_complianceFailed=false;home_error='';
   home_render();
-  home_campaignRequest=home_refreshCampaigns(force===true).finally(()=>{
+  home_campaignRequest=home_refreshCampaigns().finally(()=>{
     home_campaignRequest=null;
     home_loading=false;home_complianceLoading=false;
     home_render();
@@ -1349,7 +1340,7 @@ function home_loadCampaigns(force){
   });
   return home_campaignRequest;
 }
-async function home_refreshCampaigns(autoConfirm){
+async function home_refreshCampaigns(){
   try{
     if(!allRT.length)throw new Error('Report types unavailable.');
     const today=homeToday();
@@ -1359,15 +1350,14 @@ async function home_refreshCampaigns(autoConfirm){
     home_complianceLoading=home_campaigns.length>0;
     home_render();
     const pending=allRec.filter(record=>!record.validated_date);
-    const autoConfirmIds=new Set(pending.map(record=>String(record.id)));
-    await applyReportingCompliance(home_campaigns,{autoConfirm,autoConfirmIds,asOfDate:complianceYesterday()});
+    await applyReportingCompliance(home_campaigns);
     const results=new Map(home_campaigns.map(record=>[String(record.id),record]));
     const fields=['reporting_compliance_total','reporting_compliance_reported','reporting_compliance_absent','reporting_compliance_backup','reporting_compliance_pct'];
     for(const record of allRec){
       const result=results.get(String(record.id));
       if(!result)continue;
       for(const field of fields)record[field]=result[field];
-      if(result.reporting_compliant)record.reporting_compliant=true;
+      record.reporting_compliant=result.reporting_compliant;
     }
     workflowComplianceReady=pending.every(record=>Number.isFinite(record.reporting_compliance_pct));
     home_complianceFailed=home_campaigns.length>0&&home_campaigns.every(record=>!Number.isFinite(record.reporting_compliance_pct));
@@ -2169,7 +2159,7 @@ function oc_load(){
     oc_populateFilters();
     oc_render();
     if(oc_calculating){
-      try{await applyReportingCompliance(oc_rows,{autoConfirm:true});}
+      try{await applyReportingCompliance(oc_rows);}
       finally{
         oc_calculating=false;
         oc_renderComplianceResult();
@@ -2238,7 +2228,7 @@ function oc_render(){
   list.innerHTML=`<table class="oc-table"><colgroup><col style="width:70px"><col style="width:235px"><col style="width:120px"><col style="width:105px"><col style="width:105px"><col style="width:135px"><col style="width:150px"><col style="width:95px"><col style="width:135px"></colgroup><thead><tr><th>Alert</th><th>Animation / mission</th><th>Brand</th><th>Reporting Tracking</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>KPIs</th><th>Global Feedback</th></tr></thead><tbody>${rows.map(record=>{const selected=String(record.id)===String(oc_selectedId),pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:oc_calculating&&record.startdate&&record.enddate?'Calculating…':'Unavailable',absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;return `<tr class="oc-row${selected?' selected':''}" onclick="oc_select(${record.id})"><td><span class="oc-alert">${ocCountdownLabel(record.enddate)}</span></td><td><div class="oc-name">${esc(record.Title||'Untitled animation')}</div><div class="oc-meta">${esc(ocClient(record))}</div><span class="oc-meta">Mission ${ocMissionLinks(record)}</span></td><td><div class="oc-meta" style="overflow-wrap:anywhere">${esc(shortBrands(record).join(", ")||record.brand||"—")}</div></td><td><button class="oc-mission" onclick="event.stopPropagation();oc_openReporting(${record.id})">Open check →</button></td><td><span class="oc-sap">${ocSapLink(record.sapcode)}</span></td><td><div>${fd(record.startdate)||'—'}</div><div class="oc-meta">to ${fd(record.enddate)||'—'}</div></td><td>${Number.isFinite(record.reporting_compliance_pct)?`<span class="oc-state ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="oc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div>`:`<span class="oc-meta">${pct}</span>`}</td><td><span class="oc-state ${record.kpis_ok?'ok':'missing'}">${record.kpis_ok?'✓ OK':'✕ Missing'}</span></td><td><span class="oc-state ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td></tr>`;}).join('')}</tbody></table>`;
   oc_renderDetail(rows.find(record=>String(record.id)===String(oc_selectedId))||rows[0]);
 }
-function oc_renderDetail(record){const detail=document.getElementById('oc-detail');if(!detail||!record)return;const pbi=ocSafeUrl(record.powerbi_url),pbiName=record.powerbi_title||'Open Power BI report',manager=ocManager(record),emails=ocClientEmails(record),absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0,complianceHelp=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total} reportable shifts · Absent: ${absent}${backup?` · Absent with backup: ${backup}`:''}`:oc_calculating&&record.startdate&&record.enddate?'Calculating…':'Compliance unavailable';detail.innerHTML=`<div class="oc-detail-head"><div class="oc-eyebrow">Final client check · ${ocCountdownLabel(record.enddate)}</div><div class="oc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="oc-detail-sub">Mission ${ocMissionLinks(record)} · SAP ${ocSapLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="oc-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="oc-detail-body"><div class="oc-section"><div class="oc-section-title">Insights Manager</div><div class="oc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="oc-check-help">${esc(manager.email)}</div>`:''}<div class="oc-check-help" style="margin-top:8px;overflow-wrap:anywhere"><strong>Client email${emails.length>1?'s':''}:</strong> ${emails.length?emails.map(esc).join(', '):'Not provided'}</div></div><div class="oc-section"><div class="oc-section-title">Final status</div>${oc_readOnlyCheck(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp)}${oc_readOnlyCheck(!!record.kpis_ok,'KPIs checked by Insights','Results and data quality confirmed')}${oc_readOnlyCheck(!!record.global_feedback_received,'Global feedback','Final feedback received')}</div><div class="oc-section"><div class="oc-section-title">Power BI</div>${pbi?`<a class="oc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer">${esc(pbiName)}</a>`:'<div class="oc-meta">No Power BI link set.</div>'}</div></div><div class="oc-detail-foot" style="color:var(--g500)">Read-only · report delivery is managed in Insights Manager</div>`;}
+function oc_renderDetail(record){const detail=document.getElementById('oc-detail');if(!detail||!record)return;const pbi=ocSafeUrl(record.powerbi_url),pbiName=record.powerbi_title||'Open Power BI report',manager=ocManager(record),emails=ocClientEmails(record),absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0,complianceHelp=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total} reportable shifts · Absent: ${absent}${backup?` · Absent with backup: ${backup}`:''}`:oc_calculating&&record.startdate&&record.enddate?'Calculating…':'Compliance unavailable';detail.innerHTML=`<div class="oc-detail-head"><div class="oc-eyebrow">Final client check · ${ocCountdownLabel(record.enddate)}</div><div class="oc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="oc-detail-sub">Mission ${ocMissionLinks(record)} · SAP ${ocSapLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="oc-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="oc-detail-body"><div class="oc-section"><div class="oc-section-title">Insights Manager</div><div class="oc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="oc-check-help">${esc(manager.email)}</div>`:''}<div class="oc-check-help" style="margin-top:8px;overflow-wrap:anywhere"><strong>Client email${emails.length>1?'s':''}:</strong> ${emails.length?emails.map(esc).join(', '):'Not provided'}</div></div><div class="oc-section"><div class="oc-section-title">Final status</div>${oc_readOnlyCheck(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp)}${oc_readOnlyCheck(!!record.kpis_ok,'KPIs checked by Insights','Results and data quality confirmed')}${oc_readOnlyCheck(!!record.global_feedback_received,'Global feedback','Final feedback received')}</div><div class="oc-section"><div class="oc-section-title">Power BI</div>${pbi?`<a class="oc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer">${esc(pbiName)}</a>`:'<div class="oc-meta">No Power BI link set.</div>'}</div></div><div class="oc-detail-foot" style="color:var(--g500)">Closing checks and final report delivery are managed in Insights Manager.</div>`;}
 function oc_renderHistory(){const root=document.getElementById('oc-history');if(!root)return;const rows=oc_filteredRows(oc_sentRows).sort((a,b)=>String(b.final_delivered_report||'').localeCompare(String(a.final_delivered_report||''))),headings='<div class="oc-history-row oc-history-columns"><span>Report / Mission</span><span>SAP code</span><span>Client</span><span>Brand</span><span>Store</span><span>Sent date</span></div>';root.innerHTML=`<div class="oc-history-head"><span class="oc-history-title">Last sent reports · ${rows.length}</span><span class="oc-history-note">${esc(oc_historyMessage||'Showing reports sent during the last 30 days.')}</span></div><div class="oc-history-list">${rows.length?headings+rows.map(record=>`<div class="oc-history-row"><div><strong>${esc(record.Title||'Untitled animation')}</strong><div class="oc-meta">Mission ${ocMissionLinks(record)}</div></div><div><span class="oc-sap">${ocSapLink(record.sapcode)}</span></div><div>${esc(ocClient(record)||'—')}</div><div>${esc(shortBrands(record).join(', ')||record.brand||'—')}</div><div>${esc(shortStores(record).join(', ')||record.store||'—')}</div><div class="oc-history-date">${fd(record.final_delivered_report)||'—'}</div></div>`).join(''):oc_historyMessage?'':'<div class="oc-empty" style="padding:18px">No final reports were sent during the last 30 days.</div>'}</div>`;}
 async function oc_openReporting(id){const record=oc_rows.find(item=>String(item.id)===String(id));if(!record)return;rc_selectedTrackingId=String(record.id);rc_selectedTrackingIds=new Set([String(record.id)]);rc_initialized=true;setView('rc');await rc_loadTrackingPickers();document.getElementById('rc_from').value=record.startdate||ocToday();document.getElementById('rc_to').value=record.enddate||ocToday();rc_filterOptions={};rc_filterState={};rc_filterMode={};rc_forceAllFilters=true;rc_kpiFilter='';await rc_load();rc_populateFilters();rc_render();rc_renderSapOptions();}
 
