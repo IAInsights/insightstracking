@@ -542,6 +542,12 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
 .tracker-volume-values summary{width:fit-content;cursor:pointer;color:var(--blue);font-size:11px;font-weight:650}
 .tracker-volume-values>div{overflow:auto}.tracker-volume-values table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
 .tracker-volume-values td,.tracker-volume-values th{padding:4px;text-align:right}
+.home-reporting-shortcut{display:none}
+.home-ending-panel>.tracker-link{align-self:flex-start;margin:4px 13px 8px;padding:4px 0;font-size:12px;font-weight:600}
+@media(max-width:700px){
+ .home-reporting-shortcut{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:8px;background:var(--blue);color:white;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+ .oc-head:not(.workflow-expanded)>#oc-period.oc-filter:has(option[value="week"]:checked){display:block;grid-column:1/-1}
+}
 #home-chart-toggle{display:none}
 @media(min-width:701px) and (max-width:899px){
  .home-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -602,6 +608,7 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
 
 <div class="page">
   <div id="home-page" class="home-page">
+    <button type="button" class="home-reporting-shortcut" onclick="setView('rc')">Reporting Tracking <span aria-hidden="true">→</span></button>
     <div id="home_kpis" class="home-kpis"></div>
     <button type="button" id="home-chart-toggle" aria-controls="home_visuals" aria-expanded="false" onclick="home_toggleCharts(this)">Show charts</button>
     <div class="home-visuals" id="home_visuals">
@@ -612,6 +619,7 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
       <section class="home-panel home-ending-panel">
         <div class="home-panel-head"><h2>Closing in 7 days</h2><span id="home_ending_count"></span></div>
         <div id="home_ending" class="home-panel-content"></div>
+        <button type="button" class="tracker-link" onclick="setView('closing','week')">Open Closing Soon →</button>
       </section>
       <section class="home-panel">
         <div class="home-panel-head"><h2>Compliance by agency</h2><span>Select an agency</span></div>
@@ -695,7 +703,7 @@ body{height:100dvh;padding-left:var(--tracker-rail)}
   <div id="closing-page" style="display:none;flex:1;min-height:0;">
     <div class="oc-shell">
       <div class="oc-head">
-        <select class="oc-filter" id="oc-filter-report-type" onchange="oc_filtersChanged()" aria-label="Filter by report type"><option value="">All report types</option><option value="BI Insights" selected>BI Insights</option></select>
+        <select class="oc-filter" id="oc-period" onchange="oc_filtersChanged()" aria-label="BI Insights closing period"><option value="all">BI Insights · All pending</option><option value="week">BI Insights · Next 7 days</option></select>
         <select class="oc-filter" id="oc-filter-sap" onchange="oc_render()"><option value="">All SAP codes</option></select>
         <select class="oc-filter" id="oc-filter-client" onchange="oc_render()"><option value="">All clients</option></select>
         <select class="oc-filter" id="oc-filter-agency" onchange="oc_render()"><option value="">All agencies</option></select>
@@ -1320,12 +1328,12 @@ function home_loadClosingCounts(force){
   if(home_closingRequest||(!force&&Date.now()-home_closingLoadedAt<HOME_CACHE_MS))return;
   home_closingLoading=true;home_closingError='';
   home_renderAgencyCounts();
-  home_closingRequest=sbGetAll(`InsightsTracking?select=id,company_ids,report_type_ids,enddate,cancelled_date,not_sent_date,final_delivered_report,first_report_date,email_sent_date&enddate=gte.${ocPlusDays(-19)}&enddate=lte.${ocPlusDays(5)}&final_delivered_report=is.null&order=enddate.desc`)
+  home_closingRequest=sbGetAll(`InsightsTracking?select=id,Title,brand,sapcode,company_ids,report_type_ids,enddate,cancelled_date&${ocPendingQuery()}`)
     .then(rows=>{
       home_closingRows=rows.filter(ocIsClosingCandidate);
       home_closingLoadedAt=Date.now();
     }).catch(error=>{home_closingError=operationsReadableError(error);})
-    .finally(()=>{home_closingLoading=false;home_closingRequest=null;home_renderAgencyCounts();});
+    .finally(()=>{home_closingLoading=false;home_closingRequest=null;home_renderAgencyCounts();home_renderEnding();});
 }
 function home_loadCampaigns(force){
   if(home_campaignRequest)return home_campaignRequest;
@@ -1441,17 +1449,14 @@ function home_renderEnding(){
   const target=document.getElementById('home_ending');
   const count=document.getElementById('home_ending_count');
   count.textContent='';
-  if(home_loading||home_error){
-    target.innerHTML=`<p class="home-placeholder">${home_loading?'Loading campaigns…':'Closing dates unavailable.'}</p>`;return;
+  if(home_closingLoading||home_closingError){
+    target.innerHTML=`<p class="home-placeholder">${home_closingLoading?'Loading reports…':'Closing dates unavailable.'}</p>`;return;
   }
-  const today=homeToday(),through=new Date(today+'T00:00:00Z');
-  through.setUTCDate(through.getUTCDate()+6);
-  const end=through.toISOString().slice(0,10);
-  const rows=home_campaigns.filter(r=>!r.final_delivered_report&&r.enddate>=today&&r.enddate<=end)
-    .sort((a,b)=>a.enddate.localeCompare(b.enddate)||String(a.Title||'').localeCompare(String(b.Title||'')));
+  const today=ocToday(),end=ocPlusDays(6,today);
+  const rows=ocWeeklyRows(home_closingRows,today);
   const day=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-  count.textContent=day(today)+' – '+day(end)+' · Final report outstanding';
-  target.innerHTML=rows.length?`<ul class="home-ending-list">${rows.map(r=>`<li><strong>${esc(r.Title||r.brand||r.sapcode||'Record #'+r.id)}</strong><time datetime="${esc(r.enddate)}">${day(r.enddate)}</time></li>`).join('')}</ul>`:'<p class="home-placeholder">No active BI Insights campaigns have a final report outstanding in this period.</p>';
+  count.textContent=day(today)+' – '+day(end)+' · BI Insights · Final report outstanding';
+  target.innerHTML=rows.length?`<ul class="home-ending-list">${rows.map(r=>`<li><strong>${esc(r.Title||r.brand||r.sapcode||'Record #'+r.id)}</strong><time datetime="${esc(r.enddate)}">${day(r.enddate)}</time></li>`).join('')}</ul>`:'<p class="home-placeholder">No BI Insights final reports are outstanding in this period.</p>';
 }
 function home_renderCampaigns(){
   const target=document.getElementById('home_pending');
@@ -1522,7 +1527,7 @@ function home_render(){
   }
 }
 
-function setView(v){
+function setView(v,closingPeriod='all'){
   if(v==='all')v='pending';
   document.getElementById('app-menu').close();
   document.getElementById('mobile-title').textContent=v==='home'?'Home dashboard':document.getElementById('hdr-tab-'+v).textContent.trim();
@@ -1539,6 +1544,11 @@ function setView(v){
   const isHome=v==='home';
   const isReporting=v==='rc';
   const isClosing=v==='closing';
+  if(isClosing){
+    document.getElementById('oc-period').value=closingPeriod;
+    if(closingPeriod==='week')oc_clearSelections();
+    if(oc_hasRows){oc_populateFilters();oc_render();}
+  }
   document.getElementById('home-page').style.display=isHome?'flex':'none';
   document.getElementById('rc-page').style.display=isReporting?'flex':'none';
   document.getElementById('closing-page').style.display=isClosing?'flex':'none';
@@ -2081,9 +2091,25 @@ const RC_MIN_DATE='2026-01-01';
 const ocSelect='id,Title,comments_status,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,kpis_ok,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
 const ocStatusSelect='id,Title,comments_status,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,kpis_ok,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
 const ocFallbackSelect='id,Title,comments_status,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
-const ocToday=()=>new Date().toISOString().split('T')[0];
-const ocPlusDays=days=>{const date=new Date();date.setDate(date.getDate()+days);return date.toISOString().split('T')[0];};
-const ocIsClosingCandidate=record=>!record.cancelled_date&&!rcIsNoReporting(record);
+function ocToday(){
+  const date=new Date();
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function ocPlusDays(days,today=ocToday()){
+  const date=new Date(today+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()+days);
+  return date.toISOString().slice(0,10);
+}
+const ocIsClosingCandidate=record=>!record.cancelled_date&&homeIsBiInsights(record);
+function ocPendingQuery(){
+  const today=ocToday();
+  return `enddate=gte.${ocPlusDays(-19,today)}&enddate=lte.${ocPlusDays(6,today)}&final_delivered_report=is.null&order=enddate.desc,id.asc`;
+}
+function ocWeeklyRows(records,today=ocToday()){
+  const end=ocPlusDays(6,today);
+  return records.filter(record=>record.enddate>=today&&record.enddate<=end)
+    .sort((a,b)=>a.enddate.localeCompare(b.enddate)||String(a.Title||'').localeCompare(String(b.Title||'')));
+}
 const ocCountdownLabel=enddate=>{
   const end=Date.parse(`${enddate||''}T00:00:00Z`),today=Date.parse(`${ocToday()}T00:00:00Z`);
   if(!Number.isFinite(end)||!Number.isFinite(today))return 'N-?';
@@ -2130,7 +2156,7 @@ function oc_load(){
   if(!oc_hasRows&&list)list.innerHTML='<div class="oc-empty">Loading pending final reports…</div>';
   oc_historyMessage='Loading sent history…';
   oc_renderHistory();
-  const pendingQuery=`enddate=gte.${ocPlusDays(-19)}&enddate=lte.${ocPlusDays(5)}&final_delivered_report=is.null&order=enddate.desc,id.asc`;
+  const pendingQuery=ocPendingQuery();
   const historyQuery=`final_delivered_report=gte.${ocPlusDays(-30)}&final_delivered_report=lte.${ocToday()}&order=final_delivered_report.desc,id.asc`;
 
   const pending=oc_fetchRecords(pendingQuery).then(async({rows,hasChecklist})=>{
@@ -2156,7 +2182,7 @@ function oc_load(){
   });
 
   const history=oc_fetchRecords(historyQuery).then(({rows})=>{
-    oc_sentRows=rows.filter(ocIsClosingCandidate);
+    oc_sentRows=rows.filter(record=>ocIsClosingCandidate(record)&&!record.not_sent_date);
 
     oc_historyMessage='';
     if(oc_hasRows){
@@ -2173,12 +2199,11 @@ function oc_load(){
 }
 
 function ocSetOptions(id,values,label){const select=document.getElementById(id);if(!select)return;const current=select.value;const items=[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'}));select.innerHTML=`<option value="">All ${label}</option>`+items.map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join('');select.value=items.includes(current)?current:'';}
-function ocHasReportType(record,type){return shortReportTypes(record).some(label=>String(label||'').trim().toLowerCase()===type);}
+function oc_periodRows(source){
+  return source===oc_rows&&document.getElementById('oc-period').value==='week'?ocWeeklyRows(source):source;
+}
 function oc_populateFilters(){
-  const records=[...oc_rows,...oc_sentRows];
-  ocSetOptions('oc-filter-report-type',['BI Insights',...records.flatMap(shortReportTypes)],'report types');
-  const reportType=(document.getElementById('oc-filter-report-type')?.value||'').trim().toLowerCase();
-  const available=phoneLayout.matches?records:records.filter(record=>!reportType||ocHasReportType(record,reportType));
+  const available=[...oc_periodRows(oc_rows),...oc_sentRows];
   ocSetOptions('oc-filter-sap',available.map(record=>record.sapcode),'SAP codes');
   ocSetOptions('oc-filter-client',available.map(ocClient).filter(value=>referenceOptionAllowed('client',value)),'clients');
   ocSetOptions('oc-filter-agency',available.flatMap(ocAgencies),'agencies');
@@ -2186,16 +2211,18 @@ function oc_populateFilters(){
 }
 function oc_filtersChanged(){oc_populateFilters();oc_render();}
 function oc_filteredRows(source=oc_rows){
-  const reportType=(document.getElementById('oc-filter-report-type')?.value||'').trim().toLowerCase(),
-        sap=document.getElementById('oc-filter-sap')?.value||'',
+  const sap=document.getElementById('oc-filter-sap')?.value||'',
         client=document.getElementById('oc-filter-client')?.value||'',
         agency=document.getElementById('oc-filter-agency')?.value||'',
         sector=document.getElementById('oc-filter-sector')?.value||'';
-  return source.filter(record=>(phoneLayout.matches||((!reportType||ocHasReportType(record,reportType))&&(!sap||record.sapcode===sap)&&(!client||ocClient(record)===client)))&&(!agency||ocAgencies(record).includes(agency))&&(!sector||ocSectors(record).includes(sector)));
+  return oc_periodRows(source).filter(record=>(phoneLayout.matches||((!sap||record.sapcode===sap)&&(!client||ocClient(record)===client)))&&(!agency||ocAgencies(record).includes(agency))&&(!sector||ocSectors(record).includes(sector)));
+}
+function oc_clearSelections(){
+  ['oc-filter-sap','oc-filter-client','oc-filter-agency','oc-filter-sector'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
 }
 function oc_resetFilters(){
-  ['oc-filter-sap','oc-filter-client','oc-filter-agency','oc-filter-sector'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  const reportType=document.getElementById('oc-filter-report-type');if(reportType)reportType.value='BI Insights';
+  oc_clearSelections();
+  document.getElementById('oc-period').value='all';
   oc_populateFilters();oc_render();
 }
 function oc_select(id){oc_selectedId=id;oc_render();}
